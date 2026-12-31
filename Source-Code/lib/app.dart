@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'screens/certificates_screen.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/explore_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/registration_screen.dart';
 import 'services/certificate_reminder_service.dart';
@@ -165,11 +166,7 @@ class _AppShellState extends State<_AppShell> {
                 children: [
                   DashboardScreen(store: _certificates),
                   CertificatesScreen(store: _certificates),
-                  const _PlaceholderTab(
-                    icon: Icons.explore_outlined,
-                    title: 'Explore your options',
-                    message: 'Discover career paths, skills, and opportunities.',
-                  ),
+                  const ExploreScreen(),
                   _ProfileTab(auth: _auth),
                   const _PlaceholderTab(
                     icon: Icons.settings_outlined,

@@ -56,9 +56,16 @@ void main() {
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Discover career paths, skills, and opportunities.'),
+      find.text('Explore certificates'),
       findsOneWidget,
     );
+    for (final category in ['IT', 'Cloud', 'Cyber Security', 'Data Science']) {
+      expect(find.text(category), findsOneWidget);
+    }
+    expect(find.text('IT Support'), findsOneWidget);
+    expect(find.text('Cloud Fundamentals'), findsOneWidget);
+    expect(find.text('Cybersecurity Foundations'), findsOneWidget);
+    expect(find.text('Machine Learning'), findsOneWidget);
   });
 
   testWidgets('Certificate list displays each expiry status', (tester) async {
