@@ -3,12 +3,14 @@ class CertificateRecord {
     required this.title,
     required this.issuer,
     required this.addedAt,
+    required this.issuedAt,
     required this.expiresAt,
   });
 
   final String title;
   final String issuer;
   final DateTime addedAt;
+  final DateTime issuedAt;
   final DateTime expiresAt;
 }
 

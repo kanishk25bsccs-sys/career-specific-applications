@@ -42,13 +42,8 @@ void main() {
 
     await tester.tap(find.text('Certificates'));
     await tester.pumpAndSettle();
-    expect(
-      find.text(
-        'Certificate records are not connected yet. '
-        'The dashboard uses sample data.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Your certificates'), findsOneWidget);
+    expect(find.text('Add certificate'), findsOneWidget);
 
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
@@ -171,5 +166,37 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome, Riley'), findsOneWidget);
+  });
+
+  testWidgets('Adding a certificate updates the list and dashboard', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const CareerApplicationsApp());
+
+    await tester.tap(find.text('Certificates'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add certificate'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('certificate-issue-date')), findsOneWidget);
+    expect(find.byKey(const Key('certificate-expiry-date')), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('certificate-title')),
+      'Workplace First Aid',
+    );
+    await tester.enterText(
+      find.byKey(const Key('certificate-issuer')),
+      'Training Institute',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Save certificate'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Workplace First Aid'), findsOneWidget);
+
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('8'), findsOneWidget);
+    expect(find.text('Workplace First Aid'), findsOneWidget);
   });
 }

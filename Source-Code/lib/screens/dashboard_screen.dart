@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../models/certificate_record.dart';
+import '../services/certificate_store.dart';
 import '../theme/app_theme.dart';
 
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({required this.store, super.key});
+
+  final CertificateStore store;
 
   @override
   Widget build(BuildContext context) {
     final today = DateUtils.dateOnly(DateTime.now());
-    final certificates = _sampleCertificates(today);
+    final certificates = store.certificates;
     final summary = CertificateSummary.fromRecords(
       certificates,
       today: today,
@@ -164,52 +167,6 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  List<CertificateRecord> _sampleCertificates(DateTime today) {
-    return [
-      CertificateRecord(
-        title: 'First Aid & CPR',
-        issuer: 'Community Safety Institute',
-        addedAt: today.subtract(const Duration(days: 4)),
-        expiresAt: today.add(const Duration(days: 12)),
-      ),
-      CertificateRecord(
-        title: 'Project Management',
-        issuer: 'Professional Skills Academy',
-        addedAt: today.subtract(const Duration(days: 12)),
-        expiresAt: today.add(const Duration(days: 94)),
-      ),
-      CertificateRecord(
-        title: 'Workplace Safety',
-        issuer: 'Workplace Learning Center',
-        addedAt: today.subtract(const Duration(days: 30)),
-        expiresAt: today.subtract(const Duration(days: 8)),
-      ),
-      CertificateRecord(
-        title: 'Data Privacy Essentials',
-        issuer: 'Digital Trust Institute',
-        addedAt: today.subtract(const Duration(days: 2)),
-        expiresAt: today.add(const Duration(days: 3)),
-      ),
-      CertificateRecord(
-        title: 'Cloud Fundamentals',
-        issuer: 'Cloud Skills Network',
-        addedAt: today.subtract(const Duration(days: 18)),
-        expiresAt: today.add(const Duration(days: 185)),
-      ),
-      CertificateRecord(
-        title: 'Customer Service Excellence',
-        issuer: 'Service Training Group',
-        addedAt: today.subtract(const Duration(days: 50)),
-        expiresAt: today.add(const Duration(days: 365)),
-      ),
-      CertificateRecord(
-        title: 'Emergency Response',
-        issuer: 'Community Safety Institute',
-        addedAt: today.subtract(const Duration(days: 60)),
-        expiresAt: today.subtract(const Duration(days: 43)),
-      ),
-    ];
-  }
 }
 
 String _addedTimeLabel(DateTime addedAt, DateTime today) {

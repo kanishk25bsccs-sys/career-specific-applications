@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'screens/certificates_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/registration_screen.dart';
+import 'services/certificate_store.dart';
 import 'services/demo_auth_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/career_logo.dart';
@@ -30,36 +32,17 @@ class _AppShell extends StatefulWidget {
 class _AppShellState extends State<_AppShell> {
   int _selectedIndex = 0;
   final _auth = DemoAuthService();
+  final _certificates = CertificateStore();
 
   @override
   void dispose() {
     _auth.dispose();
+    _certificates.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final pages = <Widget>[
-      const DashboardScreen(),
-      const _PlaceholderTab(
-        icon: Icons.workspace_premium_outlined,
-        title: 'Certificates',
-        message: 'Certificate records are not connected yet. '
-            'The dashboard uses sample data.',
-      ),
-      const _PlaceholderTab(
-        icon: Icons.explore_outlined,
-        title: 'Explore your options',
-        message: 'Discover career paths, skills, and opportunities.',
-      ),
-      _ProfileTab(auth: _auth),
-      const _PlaceholderTab(
-        icon: Icons.settings_outlined,
-        title: 'Settings',
-        message: 'Your app preferences will appear here.',
-      ),
-    ];
-
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 20,
@@ -89,9 +72,28 @@ class _AppShellState extends State<_AppShell> {
           ],
         ),
       ),
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: pages,
+      body: AnimatedBuilder(
+        animation: _certificates,
+        builder: (context, _) {
+          return IndexedStack(
+            index: _selectedIndex,
+            children: [
+              DashboardScreen(store: _certificates),
+              CertificatesScreen(store: _certificates),
+              const _PlaceholderTab(
+                icon: Icons.explore_outlined,
+                title: 'Explore your options',
+                message: 'Discover career paths, skills, and opportunities.',
+              ),
+              _ProfileTab(auth: _auth),
+              const _PlaceholderTab(
+                icon: Icons.settings_outlined,
+                title: 'Settings',
+                message: 'Your app preferences will appear here.',
+              ),
+            ],
+          );
+        },
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,

@@ -22,6 +22,7 @@ The Profile tab links to validated registration and login forms with demo
 authentication. Demo accounts are held in memory only and are cleared when the
 app closes; do not use real credentials.
 
-Home shows certificate totals and the three most recently added demo records,
-with a 30-day expiration window. Connect a real certificate data source to
-replace the sample figures.
+Home shows certificate totals and the three most recently added records, with a
+30-day expiration window. It starts with sample data; connect a real certificate
+data source to persist records. The Certificates tab can add entries with issue
+and expiry dates, which update the dashboard for the current app session.
