@@ -8,6 +8,7 @@ import 'screens/credential_profile_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/explore_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/recruiter_demo_screen.dart';
 import 'screens/registration_screen.dart';
 import 'services/certificate_reminder_service.dart';
 import 'services/certificate_store.dart';
@@ -102,27 +103,47 @@ class _AppShellState extends State<_AppShell> {
           children: [
             const CareerLogo(size: 44),
             const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Carrear',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-                Text(
-                  'SPECIFIC APPLICATIONS',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        letterSpacing: 1.1,
-                      ),
-                ),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Carrear',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    'SPECIFIC APPLICATIONS',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
+                          letterSpacing: 1.1,
+                        ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            key: const Key('open-recruiter-demo'),
+            tooltip: 'Recruiter demo',
+            icon: const Icon(Icons.manage_search_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const RecruiterDemoScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: FutureBuilder<void>(
         future: _certificateLoad,

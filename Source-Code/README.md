@@ -29,6 +29,8 @@ random unique ID and their saved certificate details; email is excluded. The ID
 lasts for the current demo session and is not a hosted lookup or proof of issuer
 verification. Demo accounts are held in memory only and are cleared when the
 app closes; do not use real credentials.
+The app bar opens a recruiter demo directory with searchable sample profiles.
+Its candidate and credential data is fictional and is not verified.
 
 Home shows certificate totals, all certificates expiring within 30 days
 (nearest expiry first), and the three most recently added records. It starts

@@ -119,6 +119,34 @@ void main() {
     expect(find.text('AWS Certified Cloud Practitioner'), findsOneWidget);
   });
 
+  testWidgets('Recruiter demo searches and displays candidate credentials', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    await tester.tap(find.byKey(const Key('open-recruiter-demo')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Recruiter demo'), findsOneWidget);
+    expect(find.textContaining('fictional demo data'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('recruiter-search')),
+      'security+',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Morgan Patel'), findsOneWidget);
+    expect(find.text('Alex Johnson'), findsNothing);
+
+    await tester.tap(
+      find.byKey(const Key('recruiter-candidate-DEMO-CAND-1003')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Candidate credentials'), findsOneWidget);
+    expect(find.text('CompTIA Security+'), findsOneWidget);
+    expect(find.text('Issuer: CompTIA'), findsOneWidget);
+    expect(find.text('Demo · not verified'), findsWidgets);
+  });
+
   testWidgets('Certificate list displays each expiry status', (tester) async {
     await _pumpApp(tester);
     await tester.tap(find.text('Certificates'));
