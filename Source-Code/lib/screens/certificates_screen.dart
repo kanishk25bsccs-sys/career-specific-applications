@@ -7,15 +7,42 @@ import 'certificate_form_screen.dart';
 
 enum _CertificateAction { edit, delete }
 
-class CertificatesScreen extends StatelessWidget {
+enum _CertificateFilter {
+  all('All', null),
+  active('Active', CertificateStatus.active),
+  expiringSoon('Expiring soon', CertificateStatus.expiringSoon),
+  expired('Expired', CertificateStatus.expired);
+
+  const _CertificateFilter(this.label, this.status);
+
+  final String label;
+  final CertificateStatus? status;
+}
+
+class CertificatesScreen extends StatefulWidget {
   const CertificatesScreen({required this.store, super.key});
 
   final CertificateStore store;
 
   @override
+  State<CertificatesScreen> createState() => _CertificatesScreenState();
+}
+
+class _CertificatesScreenState extends State<CertificatesScreen> {
+  final _searchController = TextEditingController();
+  _CertificateFilter _selectedFilter = _CertificateFilter.all;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final store = widget.store;
 
     return AnimatedBuilder(
       animation: store,
@@ -29,6 +56,17 @@ class CertificatesScreen extends StatelessWidget {
           allCertificates,
           limit: allCertificates.length,
         );
+        final query = _searchController.text.trim().toLowerCase();
+        final filteredRecords = records.where((certificate) {
+          final matchesSearch =
+              query.isEmpty ||
+              certificate.title.toLowerCase().contains(query) ||
+              certificate.issuer.toLowerCase().contains(query);
+          final matchesStatus =
+              _selectedFilter.status == null ||
+              certificate.statusOn(today) == _selectedFilter.status;
+          return matchesSearch && matchesStatus;
+        }).toList(growable: false);
 
         return SafeArea(
           top: false,
@@ -74,7 +112,84 @@ class CertificatesScreen extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
               ),
               const SizedBox(height: 8),
-              for (final certificate in records)
+              TextField(
+                key: const Key('certificate-search'),
+                controller: _searchController,
+                textInputAction: TextInputAction.search,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: 'Search certificates',
+                  hintText: 'Name or issuing organization',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: _searchController.text.isEmpty
+                      ? null
+                      : IconButton(
+                          key: const Key('clear-certificate-search'),
+                          tooltip: 'Clear search',
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() {});
+                          },
+                          icon: const Icon(Icons.clear),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final filter in _CertificateFilter.values)
+                    ChoiceChip(
+                      key: Key('certificate-filter-${filter.name}'),
+                      label: Text(filter.label),
+                      selected: _selectedFilter == filter,
+                      onSelected: (_) {
+                        setState(() => _selectedFilter = filter);
+                      },
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (filteredRecords.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 32,
+                  ),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.search_off_outlined,
+                        size: 40,
+                        color: colors.onSurfaceVariant,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'No certificates found',
+                        style: textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Try another search or status filter.',
+                        textAlign: TextAlign.center,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() {
+                            _selectedFilter = _CertificateFilter.all;
+                          });
+                        },
+                        child: const Text('Clear search and filters'),
+                      ),
+                    ],
+                  ),
+                ),
+              for (final certificate in filteredRecords)
                 Card(
                   child: ListTile(
                     isThreeLine: true,

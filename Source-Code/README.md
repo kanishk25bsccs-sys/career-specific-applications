@@ -26,5 +26,5 @@ Home shows certificate totals and the three most recently added records, with a
 30-day expiration window. It starts with sample data. The Certificates tab can
 add entries with issue and expiry dates, edit saved entries, and delete them
 after confirmation. Saved entries are stored locally with shared preferences,
-show an active, expiring-soon, or expired status, and update the dashboard; no
-cloud sync is configured.
+show their expiry status, can be searched by name or issuer and filtered by
+status, and update the dashboard; no cloud sync is configured.

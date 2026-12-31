@@ -77,6 +77,44 @@ void main() {
     );
   });
 
+  testWidgets('Certificate search matches name or issuing organization', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    await tester.tap(find.text('Certificates'));
+    await tester.pumpAndSettle();
+
+    final search = find.byKey(const Key('certificate-search'));
+    await tester.enterText(search, 'project management');
+    await tester.pumpAndSettle();
+    expect(find.text('Project Management'), findsOneWidget);
+    expect(find.text('First Aid & CPR'), findsNothing);
+
+    await tester.enterText(search, 'digital trust');
+    await tester.pumpAndSettle();
+    expect(find.text('Data Privacy Essentials'), findsOneWidget);
+
+    await tester.enterText(search, 'no matching certificate');
+    await tester.pumpAndSettle();
+    expect(find.text('No certificates found'), findsOneWidget);
+  });
+
+  testWidgets('Certificate status filters narrow the list', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(find.text('Certificates'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('certificate-filter-expired')));
+    await tester.pumpAndSettle();
+    expect(find.text('Workplace Safety'), findsOneWidget);
+    expect(find.text('Project Management'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('certificate-filter-active')));
+    await tester.pumpAndSettle();
+    expect(find.text('Project Management'), findsOneWidget);
+    expect(find.text('Workplace Safety'), findsNothing);
+  });
+
   testWidgets('Profile opens a validated registration form', (tester) async {
     await _pumpApp(tester);
 
