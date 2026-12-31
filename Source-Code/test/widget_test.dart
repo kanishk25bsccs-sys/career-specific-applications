@@ -58,6 +58,25 @@ void main() {
     );
   });
 
+  testWidgets('Certificate list displays each expiry status', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(find.text('Certificates'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const Key('certificate-status-active')),
+      findsWidgets,
+    );
+    expect(
+      find.byKey(const Key('certificate-status-expiringSoon')),
+      findsWidgets,
+    );
+    expect(
+      find.byKey(const Key('certificate-status-expired')),
+      findsWidgets,
+    );
+  });
+
   testWidgets('Profile opens a validated registration form', (tester) async {
     await _pumpApp(tester);
 

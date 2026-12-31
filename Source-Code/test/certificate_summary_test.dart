@@ -41,6 +41,15 @@ void main() {
     expect(summary.active, 3);
     expect(summary.expired, 1);
     expect(summary.expiringSoon, 2);
+    expect(
+      records.map((record) => record.statusOn(today)),
+      [
+        CertificateStatus.expired,
+        CertificateStatus.expiringSoon,
+        CertificateStatus.expiringSoon,
+        CertificateStatus.active,
+      ],
+    );
   });
 
   test('Recently added certificates are newest first and limited', () {

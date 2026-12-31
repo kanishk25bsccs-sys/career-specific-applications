@@ -20,6 +20,7 @@ class CertificatesScreen extends StatelessWidget {
       builder: (context, _) {
         final localizations = MaterialLocalizations.of(context);
         final allCertificates = store.certificates;
+        final today = DateUtils.dateOnly(DateTime.now());
         final formatDate = (DateTime date) =>
             localizations.formatMediumDate(date);
         final records = recentlyAddedCertificates(
@@ -98,6 +99,9 @@ class CertificatesScreen extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                    trailing: _CertificateStatusChip(
+                      status: certificate.statusOn(today),
+                    ),
                     subtitle: Text(
                       '${certificate.issuer}\n'
                       'Issued ${formatDate(certificate.issuedAt)}\n'
@@ -111,6 +115,48 @@ class CertificatesScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _CertificateStatusChip extends StatelessWidget {
+  const _CertificateStatusChip({required this.status});
+
+  final CertificateStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final (label, foreground, background) = switch (status) {
+      CertificateStatus.active => (
+          'Active',
+          colors.primary,
+          AppTheme.softGreen,
+        ),
+      CertificateStatus.expiringSoon => (
+          'Expiring soon',
+          Colors.deepOrange,
+          Colors.orange.shade50,
+        ),
+      CertificateStatus.expired => (
+          'Expired',
+          colors.error,
+          colors.errorContainer,
+        ),
+    };
+
+    return Chip(
+      key: Key('certificate-status-${status.name}'),
+      label: Text(label),
+      labelStyle: textTheme.labelSmall?.copyWith(
+        color: foreground,
+        fontWeight: FontWeight.w700,
+      ),
+      backgroundColor: background,
+      side: BorderSide.none,
+      visualDensity: VisualDensity.compact,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
     );
   }
 }

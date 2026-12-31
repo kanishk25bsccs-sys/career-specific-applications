@@ -1,3 +1,5 @@
+enum CertificateStatus { active, expiringSoon, expired }
+
 class CertificateRecord {
   const CertificateRecord({
     required this.title,
@@ -12,6 +14,25 @@ class CertificateRecord {
   final DateTime addedAt;
   final DateTime issuedAt;
   final DateTime expiresAt;
+
+  CertificateStatus statusOn(DateTime today) {
+    final todayOnly = DateTime(today.year, today.month, today.day);
+    final expiryDate = DateTime(
+      expiresAt.year,
+      expiresAt.month,
+      expiresAt.day,
+    );
+
+    if (expiryDate.isBefore(todayOnly)) {
+      return CertificateStatus.expired;
+    }
+    if (!expiryDate.isAfter(
+      todayOnly.add(const Duration(days: CertificateSummary.expiringSoonDays)),
+    )) {
+      return CertificateStatus.expiringSoon;
+    }
+    return CertificateStatus.active;
+  }
 
   Map<String, Object> toJson() {
     return {
@@ -90,9 +111,6 @@ class CertificateSummary {
     required DateTime today,
   }) {
     final todayOnly = DateTime(today.year, today.month, today.day);
-    final expiryLimit = todayOnly.add(
-      const Duration(days: expiringSoonDays),
-    );
     var active = 0;
     var expired = 0;
     var expiringSoon = 0;
@@ -100,17 +118,12 @@ class CertificateSummary {
 
     for (final record in records) {
       total++;
-      final expiresAt = DateTime(
-        record.expiresAt.year,
-        record.expiresAt.month,
-        record.expiresAt.day,
-      );
-
-      if (expiresAt.isBefore(todayOnly)) {
+      final status = record.statusOn(todayOnly);
+      if (status == CertificateStatus.expired) {
         expired++;
       } else {
         active++;
-        if (!expiresAt.isAfter(expiryLimit)) {
+        if (status == CertificateStatus.expiringSoon) {
           expiringSoon++;
         }
       }
