@@ -117,6 +117,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('CompTIA A+'), findsNothing);
     expect(find.text('AWS Certified Cloud Practitioner'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your profile'), findsOneWidget);
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Manage your reminders and account.'), findsOneWidget);
+
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('Certificate overview'), findsOneWidget);
   });
 
   testWidgets('Settings persist the renewal reminder preference', (
