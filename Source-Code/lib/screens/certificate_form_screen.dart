@@ -232,8 +232,10 @@ class _CertificateFormScreenState extends State<CertificateFormScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Certificate details are stored on this device. '
-                      'They are not synced to an online account.',
+                      'Details are stored on this device. On Android, '
+                      'certificates more than 30 days from expiry can receive '
+                      'one local reminder around 9 AM if notifications are allowed. '
+                      'No cloud sync is configured.',
                       style: textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),

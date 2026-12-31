@@ -27,5 +27,11 @@ Home shows certificate totals, all certificates expiring within 30 days
 with sample data. The Certificates tab can add entries with issue and expiry
 dates, edit saved entries, and delete them after confirmation. Saved entries
 are stored locally with shared preferences, show their expiry status, can be
-searched by name or issuer and filtered by status, and update the dashboard; no
-cloud sync is configured.
+searched by name or issuer and filtered by status, and update the dashboard.
+On Android, saved certificates more than 30 days from expiry can receive one
+local notification around 9 AM, 30 days before expiry; notification permission
+is required. Demo sample certificates are not scheduled. The reminder service
+also supports iOS when an iOS runner target is added. Certificates already
+within the 30-day window are shown on the dashboard but do not get a past-due
+reminder scheduled. Scheduled notifications are not available in the web app,
+and no cloud sync is configured.

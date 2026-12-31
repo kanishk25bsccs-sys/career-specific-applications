@@ -1,29 +1,37 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'screens/certificates_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/registration_screen.dart';
+import 'services/certificate_reminder_service.dart';
 import 'services/certificate_store.dart';
 import 'services/demo_auth_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/career_logo.dart';
 
 class CareerApplicationsApp extends StatelessWidget {
-  const CareerApplicationsApp({super.key});
+  const CareerApplicationsApp({this.reminderManager, super.key});
+
+  final CertificateReminderManager? reminderManager;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Carrear Specific Applications',
       theme: AppTheme.light,
-      home: const _AppShell(),
+      home: _AppShell(reminderManager: reminderManager),
     );
   }
 }
 
 class _AppShell extends StatefulWidget {
-  const _AppShell();
+  const _AppShell({this.reminderManager});
+
+  final CertificateReminderManager? reminderManager;
 
   @override
   State<_AppShell> createState() => _AppShellState();
@@ -33,19 +41,54 @@ class _AppShellState extends State<_AppShell> {
   int _selectedIndex = 0;
   final _auth = DemoAuthService();
   final _certificates = CertificateStore();
+  late final CertificateReminderManager _reminderManager;
+  Future<void>? _reminderInitialization;
   late Future<void> _certificateLoad;
 
   @override
   void initState() {
     super.initState();
+    _reminderManager =
+        widget.reminderManager ?? CertificateReminderService();
+    _certificates.addListener(_onCertificatesChanged);
     _certificateLoad = _certificates.load();
   }
 
   @override
   void dispose() {
+    _certificates.removeListener(_onCertificatesChanged);
     _auth.dispose();
     _certificates.dispose();
     super.dispose();
+  }
+
+  void _onCertificatesChanged() {
+    if (!kIsWeb) {
+      unawaited(_syncReminders());
+    }
+  }
+
+  Future<void> _syncReminders() async {
+    try {
+      try {
+        _reminderInitialization ??= _reminderManager.initialize();
+        await _reminderInitialization;
+      } on CertificateReminderException {
+        _reminderInitialization = null;
+        rethrow;
+      }
+
+      await _reminderManager.syncCertificates(
+        _certificates.savedCertificates,
+        requestPermission: true,
+      );
+    } on CertificateReminderException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message)),
+        );
+      }
+    }
   }
 
   @override

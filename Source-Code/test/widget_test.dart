@@ -1,4 +1,6 @@
 import 'package:carrear_specific_applications/app.dart';
+import 'package:carrear_specific_applications/models/certificate_record.dart';
+import 'package:carrear_specific_applications/services/certificate_reminder_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -309,6 +311,21 @@ void main() {
 }
 
 Future<void> _pumpApp(WidgetTester tester) async {
-  await tester.pumpWidget(const CareerApplicationsApp());
+  await tester.pumpWidget(
+    CareerApplicationsApp(
+      reminderManager: _FakeCertificateReminderManager(),
+    ),
+  );
   await tester.pumpAndSettle();
+}
+
+class _FakeCertificateReminderManager implements CertificateReminderManager {
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<void> syncCertificates(
+    Iterable<CertificateRecord> certificates, {
+    required bool requestPermission,
+  }) async {}
 }

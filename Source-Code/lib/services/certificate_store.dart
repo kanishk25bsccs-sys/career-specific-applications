@@ -33,6 +33,9 @@ class CertificateStore extends ChangeNotifier {
         ..._savedCertificates,
       ]);
 
+  List<CertificateRecord> get savedCertificates =>
+      List<CertificateRecord>.unmodifiable(_savedCertificates);
+
   bool isSavedCertificate(CertificateRecord certificate) =>
       _savedCertificates.any((saved) => identical(saved, certificate));
 

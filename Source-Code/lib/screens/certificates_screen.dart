@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../models/certificate_record.dart';
@@ -112,6 +113,21 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                 visualDensity: VisualDensity.compact,
               ),
               const SizedBox(height: 8),
+              if (kIsWeb)
+                Card(
+                  child: ListTile(
+                    leading: Icon(
+                      Icons.notifications_off_outlined,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    title: const Text('Reminders require the mobile app'),
+                    subtitle: const Text(
+                      'The browser cannot schedule local renewal notifications. '
+                      'Use a supported mobile app.',
+                    ),
+                  ),
+                ),
+              if (kIsWeb) const SizedBox(height: 8),
               TextField(
                 key: const Key('certificate-search'),
                 controller: _searchController,
