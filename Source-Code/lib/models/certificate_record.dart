@@ -12,6 +12,49 @@ class CertificateRecord {
   final DateTime addedAt;
   final DateTime issuedAt;
   final DateTime expiresAt;
+
+  Map<String, Object> toJson() {
+    return {
+      'title': title,
+      'issuer': issuer,
+      'addedAt': addedAt.toIso8601String(),
+      'issuedAt': issuedAt.toIso8601String(),
+      'expiresAt': expiresAt.toIso8601String(),
+    };
+  }
+
+  factory CertificateRecord.fromJson(Object? value) {
+    if (value is! Map<String, dynamic>) {
+      throw const FormatException('Saved certificate must be an object.');
+    }
+
+    final title = value['title'];
+    final issuer = value['issuer'];
+    if (title is! String || issuer is! String) {
+      throw const FormatException(
+        'Saved certificate is missing its name or issuer.',
+      );
+    }
+
+    return CertificateRecord(
+      title: title,
+      issuer: issuer,
+      addedAt: _parseDate(value['addedAt'], 'addedAt'),
+      issuedAt: _parseDate(value['issuedAt'], 'issuedAt'),
+      expiresAt: _parseDate(value['expiresAt'], 'expiresAt'),
+    );
+  }
+}
+
+DateTime _parseDate(Object? value, String field) {
+  if (value is! String) {
+    throw FormatException('Saved certificate has an invalid $field date.');
+  }
+  final parsed = DateTime.tryParse(value);
+  if (parsed == null) {
+    throw FormatException('Saved certificate has an invalid $field date.');
+  }
+  return parsed;
 }
 
 List<CertificateRecord> recentlyAddedCertificates(

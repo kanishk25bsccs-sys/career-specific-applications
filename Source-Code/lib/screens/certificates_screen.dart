@@ -65,7 +65,7 @@ class CertificatesScreen extends StatelessWidget {
                   size: 18,
                   color: colors.primary,
                 ),
-                label: const Text('Demo data · in-memory'),
+                label: const Text('Samples + saved certificates'),
                 side: BorderSide.none,
                 backgroundColor: AppTheme.softGreen,
                 visualDensity: VisualDensity.compact,

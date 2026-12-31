@@ -1,20 +1,94 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/certificate_record.dart';
 
+class CertificatePersistenceException implements Exception {
+  const CertificatePersistenceException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 class CertificateStore extends ChangeNotifier {
   CertificateStore()
-      : _certificates = _createDemoCertificates(_dateOnly(DateTime.now()));
+      : _sampleCertificates =
+            _createDemoCertificates(_dateOnly(DateTime.now()));
 
-  final List<CertificateRecord> _certificates;
+  static const _storageKey = 'saved_certificates_v1';
+
+  final List<CertificateRecord> _sampleCertificates;
+  final List<CertificateRecord> _savedCertificates = [];
+  SharedPreferences? _preferences;
+  bool _isLoaded = false;
 
   List<CertificateRecord> get certificates =>
-      List<CertificateRecord>.unmodifiable(_certificates);
+      List<CertificateRecord>.unmodifiable([
+        ..._sampleCertificates,
+        ..._savedCertificates,
+      ]);
 
-  void addCertificate(CertificateRecord certificate) {
-    _certificates.add(certificate);
+  Future<void> load() async {
+    if (_isLoaded) {
+      return;
+    }
+
+    final preferences = await SharedPreferences.getInstance();
+    final encoded = preferences.getString(_storageKey);
+    final savedCertificates =
+        encoded == null ? <CertificateRecord>[] : _decodeCertificates(encoded);
+
+    _preferences = preferences;
+    _savedCertificates.addAll(savedCertificates);
+    _isLoaded = true;
     notifyListeners();
   }
+
+  Future<void> addCertificate(CertificateRecord certificate) async {
+    final preferences = _preferences;
+    if (!_isLoaded || preferences == null) {
+      throw StateError('Certificate storage has not been loaded.');
+    }
+
+    final updatedCertificates = [..._savedCertificates, certificate];
+    final encoded = jsonEncode(
+      updatedCertificates.map((record) => record.toJson()).toList(),
+    );
+
+    try {
+      final saved = await preferences.setString(_storageKey, encoded);
+      if (!saved) {
+        throw const CertificatePersistenceException(
+          'The certificate could not be saved.',
+        );
+      }
+    } on PlatformException catch (error) {
+      throw CertificatePersistenceException(
+        'Could not save certificate data: ${error.message ?? error.code}.',
+      );
+    } on MissingPluginException {
+      throw const CertificatePersistenceException(
+        'Certificate storage is unavailable on this platform.',
+      );
+    }
+
+    _savedCertificates.add(certificate);
+    notifyListeners();
+  }
+}
+
+List<CertificateRecord> _decodeCertificates(String encoded) {
+  final decoded = jsonDecode(encoded);
+  if (decoded is! List<dynamic>) {
+    throw const FormatException('Saved certificate data must be a list.');
+  }
+
+  return decoded.map(CertificateRecord.fromJson).toList(growable: false);
 }
 
 List<CertificateRecord> _createDemoCertificates(DateTime today) {

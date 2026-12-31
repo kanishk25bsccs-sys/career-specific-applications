@@ -1,12 +1,17 @@
 import 'package:carrear_specific_applications/app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   testWidgets('App shows its green Material 3 theme and five destinations', (
     tester,
   ) async {
-    await tester.pumpWidget(const CareerApplicationsApp());
+    await _pumpApp(tester);
 
     expect(find.text('Certificate overview'), findsOneWidget);
     expect(find.text('Total'), findsOneWidget);
@@ -38,7 +43,7 @@ void main() {
   });
 
   testWidgets('Bottom navigation changes the visible section', (tester) async {
-    await tester.pumpWidget(const CareerApplicationsApp());
+    await _pumpApp(tester);
 
     await tester.tap(find.text('Certificates'));
     await tester.pumpAndSettle();
@@ -54,7 +59,7 @@ void main() {
   });
 
   testWidgets('Profile opens a validated registration form', (tester) async {
-    await tester.pumpWidget(const CareerApplicationsApp());
+    await _pumpApp(tester);
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
@@ -95,7 +100,7 @@ void main() {
   testWidgets(
     'Profile opens a login form with email and password validation',
     (tester) async {
-      await tester.pumpWidget(const CareerApplicationsApp());
+      await _pumpApp(tester);
 
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
@@ -125,7 +130,7 @@ void main() {
   testWidgets('Registered demo account can sign in and sign out', (
     tester,
   ) async {
-    await tester.pumpWidget(const CareerApplicationsApp());
+    await _pumpApp(tester);
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
@@ -171,7 +176,7 @@ void main() {
   testWidgets('Adding a certificate updates the list and dashboard', (
     tester,
   ) async {
-    await tester.pumpWidget(const CareerApplicationsApp());
+    await _pumpApp(tester);
 
     await tester.tap(find.text('Certificates'));
     await tester.pumpAndSettle();
@@ -199,4 +204,9 @@ void main() {
     expect(find.text('8'), findsOneWidget);
     expect(find.text('Workplace First Aid'), findsOneWidget);
   });
+}
+
+Future<void> _pumpApp(WidgetTester tester) async {
+  await tester.pumpWidget(const CareerApplicationsApp());
+  await tester.pumpAndSettle();
 }

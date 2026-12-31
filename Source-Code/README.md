@@ -23,6 +23,6 @@ authentication. Demo accounts are held in memory only and are cleared when the
 app closes; do not use real credentials.
 
 Home shows certificate totals and the three most recently added records, with a
-30-day expiration window. It starts with sample data; connect a real certificate
-data source to persist records. The Certificates tab can add entries with issue
-and expiry dates, which update the dashboard for the current app session.
+30-day expiration window. It starts with sample data. The Certificates tab can
+add entries with issue and expiry dates. Added entries are saved locally with
+shared preferences and update the dashboard; no cloud sync is configured.

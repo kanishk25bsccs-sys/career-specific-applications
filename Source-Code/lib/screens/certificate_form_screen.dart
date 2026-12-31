@@ -19,6 +19,8 @@ class _CertificateFormScreenState extends State<CertificateFormScreen> {
   final _issuerController = TextEditingController();
   late DateTime _issueDate;
   late DateTime _expiryDate;
+  String? _saveError;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -34,21 +36,38 @@ class _CertificateFormScreenState extends State<CertificateFormScreen> {
     super.dispose();
   }
 
-  void _saveCertificate() {
-    if (!_formKey.currentState!.validate()) {
+  Future<void> _saveCertificate() async {
+    if (_isSaving || !_formKey.currentState!.validate()) {
       return;
     }
 
-    widget.store.addCertificate(
-      CertificateRecord(
-        title: _titleController.text.trim(),
-        issuer: _issuerController.text.trim(),
-        addedAt: DateUtils.dateOnly(DateTime.now()),
-        issuedAt: DateUtils.dateOnly(_issueDate),
-        expiresAt: DateUtils.dateOnly(_expiryDate),
-      ),
-    );
-    Navigator.of(context).pop();
+    setState(() {
+      _isSaving = true;
+      _saveError = null;
+    });
+
+    try {
+      await widget.store.addCertificate(
+        CertificateRecord(
+          title: _titleController.text.trim(),
+          issuer: _issuerController.text.trim(),
+          addedAt: DateUtils.dateOnly(DateTime.now()),
+          issuedAt: DateUtils.dateOnly(_issueDate),
+          expiresAt: DateUtils.dateOnly(_expiryDate),
+        ),
+      );
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } on CertificatePersistenceException catch (error) {
+      if (mounted) {
+        setState(() => _saveError = error.message);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
   }
 
   @override
@@ -156,9 +175,27 @@ class _CertificateFormScreenState extends State<CertificateFormScreen> {
                       },
                     ),
                     const SizedBox(height: 24),
+                    if (_saveError case final error?) ...[
+                      Text(
+                        error,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: colors.error,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     FilledButton.icon(
-                      onPressed: _saveCertificate,
-                      icon: const Icon(Icons.save_outlined),
+                      onPressed: _isSaving ? null : _saveCertificate,
+                      icon: _isSaving
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : const Icon(Icons.save_outlined),
                       label: const Padding(
                         padding: EdgeInsets.symmetric(vertical: 14),
                         child: Text('Save certificate'),
@@ -166,8 +203,8 @@ class _CertificateFormScreenState extends State<CertificateFormScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Certificates are kept in memory for this demo and '
-                      'will be cleared when the app closes.',
+                      'Certificate details are stored on this device. '
+                      'They are not synced to an online account.',
                       style: textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),

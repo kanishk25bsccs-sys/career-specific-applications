@@ -33,6 +33,13 @@ class _AppShellState extends State<_AppShell> {
   int _selectedIndex = 0;
   final _auth = DemoAuthService();
   final _certificates = CertificateStore();
+  late Future<void> _certificateLoad;
+
+  @override
+  void initState() {
+    super.initState();
+    _certificateLoad = _certificates.load();
+  }
 
   @override
   void dispose() {
@@ -72,26 +79,63 @@ class _AppShellState extends State<_AppShell> {
           ],
         ),
       ),
-      body: AnimatedBuilder(
-        animation: _certificates,
-        builder: (context, _) {
-          return IndexedStack(
-            index: _selectedIndex,
-            children: [
-              DashboardScreen(store: _certificates),
-              CertificatesScreen(store: _certificates),
-              const _PlaceholderTab(
-                icon: Icons.explore_outlined,
-                title: 'Explore your options',
-                message: 'Discover career paths, skills, and opportunities.',
+      body: FutureBuilder<void>(
+        future: _certificateLoad,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.error_outline, size: 40),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Could not load saved certificates: '
+                      '${snapshot.error}',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    OutlinedButton(
+                      onPressed: () {
+                        setState(() {
+                          _certificateLoad = _certificates.load();
+                        });
+                      },
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
               ),
-              _ProfileTab(auth: _auth),
-              const _PlaceholderTab(
-                icon: Icons.settings_outlined,
-                title: 'Settings',
-                message: 'Your app preferences will appear here.',
-              ),
-            ],
+            );
+          }
+
+          return AnimatedBuilder(
+            animation: _certificates,
+            builder: (context, _) {
+              return IndexedStack(
+                index: _selectedIndex,
+                children: [
+                  DashboardScreen(store: _certificates),
+                  CertificatesScreen(store: _certificates),
+                  const _PlaceholderTab(
+                    icon: Icons.explore_outlined,
+                    title: 'Explore your options',
+                    message: 'Discover career paths, skills, and opportunities.',
+                  ),
+                  _ProfileTab(auth: _auth),
+                  const _PlaceholderTab(
+                    icon: Icons.settings_outlined,
+                    title: 'Settings',
+                    message: 'Your app preferences will appear here.',
+                  ),
+                ],
+              );
+            },
           );
         },
       ),
