@@ -19,9 +19,10 @@ void main() {
     expect(find.text('Expired'), findsOneWidget);
     expect(find.text('Expiring soon'), findsOneWidget);
     expect(find.text('Demo data'), findsOneWidget);
+    expect(find.text('Expiring within 30 days'), findsOneWidget);
     expect(find.text('Recently added'), findsOneWidget);
-    expect(find.text('Data Privacy Essentials'), findsOneWidget);
-    expect(find.text('First Aid & CPR'), findsOneWidget);
+    expect(find.text('Data Privacy Essentials'), findsNWidgets(2));
+    expect(find.text('First Aid & CPR'), findsNWidgets(2));
     expect(find.text('Project Management'), findsOneWidget);
     expect(find.text('7'), findsOneWidget);
     expect(find.text('5'), findsOneWidget);

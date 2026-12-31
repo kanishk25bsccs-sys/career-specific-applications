@@ -22,9 +22,10 @@ The Profile tab links to validated registration and login forms with demo
 authentication. Demo accounts are held in memory only and are cleared when the
 app closes; do not use real credentials.
 
-Home shows certificate totals and the three most recently added records, with a
-30-day expiration window. It starts with sample data. The Certificates tab can
-add entries with issue and expiry dates, edit saved entries, and delete them
-after confirmation. Saved entries are stored locally with shared preferences,
-show their expiry status, can be searched by name or issuer and filtered by
-status, and update the dashboard; no cloud sync is configured.
+Home shows certificate totals, all certificates expiring within 30 days
+(nearest expiry first), and the three most recently added records. It starts
+with sample data. The Certificates tab can add entries with issue and expiry
+dates, edit saved entries, and delete them after confirmation. Saved entries
+are stored locally with shared preferences, show their expiry status, can be
+searched by name or issuer and filtered by status, and update the dashboard; no
+cloud sync is configured.

@@ -17,9 +17,17 @@ class DashboardScreen extends StatelessWidget {
       certificates,
       today: today,
     );
+    final expiringCertificates = certificates
+        .where(
+          (certificate) =>
+              certificate.statusOn(today) == CertificateStatus.expiringSoon,
+        )
+        .toList()
+      ..sort((first, second) => first.expiresAt.compareTo(second.expiresAt));
     final recentCertificates = recentlyAddedCertificates(certificates);
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final localizations = MaterialLocalizations.of(context);
 
     return SafeArea(
       top: false,
@@ -106,6 +114,72 @@ class DashboardScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 28),
+            Text(
+              'Expiring within ${CertificateSummary.expiringSoonDays} days',
+              style: textTheme.titleLarge?.copyWith(
+                color: AppTheme.deepGreen,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (expiringCertificates.isEmpty)
+              Card(
+                child: ListTile(
+                  leading: Icon(
+                    Icons.check_circle_outline,
+                    color: colors.primary,
+                  ),
+                  title: const Text('No certificates expiring soon'),
+                  subtitle: Text(
+                    'Nothing needs renewal in the next '
+                    '${CertificateSummary.expiringSoonDays} days.',
+                  ),
+                ),
+              )
+            else
+              for (final certificate in expiringCertificates)
+                Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 4,
+                    ),
+                    leading: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFF2D6),
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: const Icon(
+                        Icons.schedule_outlined,
+                        color: Color(0xFF8A5A00),
+                      ),
+                    ),
+                    title: Text(
+                      certificate.title,
+                      style: textTheme.titleSmall?.copyWith(
+                        color: AppTheme.deepGreen,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: Text(
+                      '${certificate.issuer}\n'
+                      'Expires ${localizations.formatMediumDate(certificate.expiresAt)}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: Text(
+                      _daysRemainingLabel(certificate.expiresAt, today),
+                      textAlign: TextAlign.end,
+                      style: textTheme.labelLarge?.copyWith(
+                        color: const Color(0xFF8A5A00),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+            const SizedBox(height: 28),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -167,6 +241,17 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
+}
+
+String _daysRemainingLabel(DateTime expiresAt, DateTime today) {
+  final daysRemaining = DateUtils.dateOnly(expiresAt).difference(today).inDays;
+  if (daysRemaining == 0) {
+    return 'Today';
+  }
+  if (daysRemaining == 1) {
+    return '1 day left';
+  }
+  return '$daysRemaining days left';
 }
 
 String _addedTimeLabel(DateTime addedAt, DateTime today) {
