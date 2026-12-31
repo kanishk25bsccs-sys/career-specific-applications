@@ -16,3 +16,5 @@ flutter build apk --release
 The app uses a green-and-white Material 3 theme. Its custom open-book-and-leaf logo
 is shown in the welcome screen and Android launcher icon; the reusable SVG source is
 `assets/branding/carrear_career_logo.svg`.
+
+The bottom navigation includes Home, Certificates, Explore, Profile, and Settings.
