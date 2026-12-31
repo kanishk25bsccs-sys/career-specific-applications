@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="title">
+  <title id="title">Carrear career growth logo</title>
+  <rect width="100" height="100" rx="28" fill="#167A4A"/>
+  <path d="M16 66c13-5 25-3 34 4 9-7 21-9 34-4v18c-13-4-25-2-34 5-9-7-21-9-34-5V66Z" fill="#fff"/>
+  <path d="M50 69V47" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4"/>
+  <path d="M50 52c0-15 11-27 30-30-1 17-11 29-30 34V52Z" fill="#fff"/>
+  <path d="m54 48 18-18M50 76v12m-27-17v8m54-8v8" fill="none" stroke="#123D2A" stroke-linecap="round" stroke-width="2.5"/>
+</svg>

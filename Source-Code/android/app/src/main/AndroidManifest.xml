@@ -2,7 +2,7 @@
     <application
         android:label="Carrear Specific Applications"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@drawable/carrear_logo">
         <activity
             android:name=".MainActivity"
             android:exported="true"
