@@ -18,3 +18,4 @@ is shown in the welcome screen and Android launcher icon; the reusable SVG sourc
 `assets/branding/carrear_career_logo.svg`.
 
 The bottom navigation includes Home, Certificates, Explore, Profile, and Settings.
+The Profile tab links to a validated name, email, and password registration form.

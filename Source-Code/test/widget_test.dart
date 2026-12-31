@@ -42,4 +42,40 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('Profile opens a validated registration form', (tester) async {
+    await tester.pumpWidget(const CareerApplicationsApp());
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Create your career profile'), findsOneWidget);
+    expect(find.byKey(const Key('registration-name')), findsOneWidget);
+    expect(find.byKey(const Key('registration-email')), findsOneWidget);
+    expect(find.byKey(const Key('registration-password')), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enter your name'), findsOneWidget);
+    expect(find.text('Enter your email'), findsOneWidget);
+    expect(find.text('Enter a password'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('registration-name')), 'Riley');
+    await tester.enterText(
+      find.byKey(const Key('registration-email')),
+      'not-an-email',
+    );
+    await tester.enterText(
+      find.byKey(const Key('registration-password')),
+      'short',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enter a valid email address'), findsOneWidget);
+    expect(find.text('Use at least 8 characters'), findsOneWidget);
+  });
 }

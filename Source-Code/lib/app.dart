@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'screens/registration_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/career_logo.dart';
 
@@ -40,10 +41,18 @@ class _AppShellState extends State<_AppShell> {
         title: 'Explore your options',
         message: 'Discover career paths, skills, and opportunities.',
       ),
-      const _PlaceholderTab(
+      _PlaceholderTab(
         icon: Icons.person_outline,
         title: 'Your profile',
         message: 'Your career profile will live here.',
+        actionLabel: 'Create account',
+        onAction: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const RegistrationScreen(),
+            ),
+          );
+        },
       ),
       const _PlaceholderTab(
         icon: Icons.settings_outlined,
@@ -252,16 +261,22 @@ class _PlaceholderTab extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.message,
+    this.actionLabel,
+    this.onAction,
   });
 
   final IconData icon;
   final String title;
   final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final action = onAction;
+    final label = actionLabel;
 
     return SafeArea(
       top: false,
@@ -298,6 +313,14 @@ class _PlaceholderTab extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
+              if (action != null && label != null) ...[
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  onPressed: action,
+                  icon: const Icon(Icons.person_add_alt_1),
+                  label: Text(label),
+                ),
+              ],
             ],
           ),
         ),
