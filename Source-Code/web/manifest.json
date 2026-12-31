@@ -1,11 +1,11 @@
 {
-    "name": "rainwater_calculator",
-    "short_name": "rainwater_calculator",
+    "name": "Carrear Specific Applications",
+    "short_name": "Carrear Apps",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "A Flutter application for career-specific applications.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
