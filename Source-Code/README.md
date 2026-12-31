@@ -21,7 +21,8 @@ The bottom navigation includes Home, Certificates, Explore, Profile, and Setting
 Explore lets users select IT, Cloud, Cyber Security, and Data Science career
 interests to see relevant certificate recommendations. Selections last for the
 current app session; recommendations are informational and are not saved
-certificates.
+certificates. Tapping a recommendation opens details about the credential,
+skills covered, and potential career benefits.
 The Profile tab links to validated registration and login forms with demo
 authentication. Demo accounts are held in memory only and are cleared when the
 app closes; do not use real credentials.

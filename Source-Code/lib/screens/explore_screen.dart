@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'certification_details_screen.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -20,11 +21,29 @@ class _ExploreScreenState extends State<ExploreScreen> {
           title: 'CompTIA A+',
           issuer: 'CompTIA',
           description: 'Foundational IT support and troubleshooting skills.',
+          skills: [
+            'Hardware and peripheral troubleshooting',
+            'Operating system installation and support',
+            'Networking and security fundamentals',
+          ],
+          benefits: [
+            'Build a foundation for help desk and desktop support work.',
+            'Demonstrate practical troubleshooting knowledge.',
+          ],
         ),
         _CertificateRecommendation(
           title: 'CompTIA Network+',
           issuer: 'CompTIA',
           description: 'Networking concepts, operations, and troubleshooting.',
+          skills: [
+            'Network configuration and operations',
+            'Network troubleshooting',
+            'Network security fundamentals',
+          ],
+          benefits: [
+            'Validate vendor-neutral networking fundamentals.',
+            'Prepare for further study in network administration.',
+          ],
         ),
       ],
     ),
@@ -37,11 +56,29 @@ class _ExploreScreenState extends State<ExploreScreen> {
           title: 'AWS Certified Cloud Practitioner',
           issuer: 'Amazon Web Services',
           description: 'Core cloud concepts and AWS services.',
+          skills: [
+            'Cloud concepts and shared responsibility',
+            'Core AWS services and use cases',
+            'Cloud billing, pricing, and support',
+          ],
+          benefits: [
+            'Show foundational knowledge of AWS and cloud computing.',
+            'Create a starting point for role-specific AWS learning.',
+          ],
         ),
         _CertificateRecommendation(
           title: 'Microsoft Azure Fundamentals',
           issuer: 'Microsoft',
           description: 'Cloud concepts and foundational Azure services.',
+          skills: [
+            'Cloud concepts and service types',
+            'Core Azure architecture and services',
+            'Azure security, governance, and cost management',
+          ],
+          benefits: [
+            'Demonstrate familiarity with Azure cloud fundamentals.',
+            'Build a base for further Azure certifications.',
+          ],
         ),
       ],
     ),
@@ -54,11 +91,29 @@ class _ExploreScreenState extends State<ExploreScreen> {
           title: 'CompTIA Security+',
           issuer: 'CompTIA',
           description: 'Core security skills for protecting systems and networks.',
+          skills: [
+            'Threats, vulnerabilities, and mitigations',
+            'Identity and access management',
+            'Security operations and incident response',
+          ],
+          benefits: [
+            'Show broad, vendor-neutral cybersecurity knowledge.',
+            'Support preparation for entry-level security responsibilities.',
+          ],
         ),
         _CertificateRecommendation(
           title: 'Certified in Cybersecurity',
           issuer: 'ISC2',
           description: 'Foundational knowledge for entry-level cybersecurity.',
+          skills: [
+            'Security principles and access controls',
+            'Network security fundamentals',
+            'Security operations and incident response',
+          ],
+          benefits: [
+            'Build a structured foundation for cybersecurity learning.',
+            'Demonstrate knowledge of core security concepts.',
+          ],
         ),
       ],
     ),
@@ -71,11 +126,29 @@ class _ExploreScreenState extends State<ExploreScreen> {
           title: 'IBM Data Science Professional Certificate',
           issuer: 'IBM',
           description: 'Data analysis, Python, and machine learning foundations.',
+          skills: [
+            'Python and SQL for data analysis',
+            'Data visualization and analysis',
+            'Machine learning foundations',
+          ],
+          benefits: [
+            'Practice an end-to-end data science workflow.',
+            'Develop project experience to discuss in a portfolio.',
+          ],
         ),
         _CertificateRecommendation(
           title: 'Google Data Analytics Professional Certificate',
           issuer: 'Google',
           description: 'Data cleaning, analysis, and visualization skills.',
+          skills: [
+            'Data cleaning and preparation',
+            'Spreadsheet and SQL analysis',
+            'Data visualization and communication',
+          ],
+          benefits: [
+            'Build a foundation for data analytics roles.',
+            'Practice presenting findings from data.',
+          ],
         ),
       ],
     ),
@@ -192,11 +265,15 @@ class _CertificateRecommendation {
     required this.title,
     required this.issuer,
     required this.description,
+    required this.skills,
+    required this.benefits,
   });
 
   final String title;
   final String issuer;
   final String description;
+  final List<String> skills;
+  final List<String> benefits;
 }
 
 class _RecommendationCard extends StatelessWidget {
@@ -236,6 +313,21 @@ class _RecommendationCard extends StatelessWidget {
                 subtitle: Text(
                   '${recommendation.issuer} · ${recommendation.description}',
                 ),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => CertificationDetailsScreen(
+                        title: recommendation.title,
+                        issuer: recommendation.issuer,
+                        category: category.title,
+                        overview: recommendation.description,
+                        skills: recommendation.skills,
+                        benefits: recommendation.benefits,
+                      ),
+                    ),
+                  );
+                },
               ),
           ],
         ),

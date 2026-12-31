@@ -101,6 +101,32 @@ void main() {
     );
   });
 
+  testWidgets(
+    'Recommendation opens certification details with skills and benefits',
+    (tester) async {
+      await _pumpApp(tester);
+      await tester.tap(find.text('Explore'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('career-interest-it')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('CompTIA A+'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Certification details'), findsOneWidget);
+      expect(find.text('CompTIA A+'), findsOneWidget);
+      expect(find.text("Skills you'll develop"), findsOneWidget);
+      expect(
+        find.text('Hardware and peripheral troubleshooting'),
+        findsOneWidget,
+      );
+      expect(find.text('Potential benefits'), findsOneWidget);
+      expect(
+        find.text('Demonstrate practical troubleshooting knowledge.'),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('Certificate search matches name or issuing organization', (
     tester,
   ) async {
