@@ -18,9 +18,10 @@ is shown in the welcome screen and Android launcher icon; the reusable SVG sourc
 `assets/branding/carrear_career_logo.svg`.
 
 The bottom navigation includes Home, Certificates, Explore, Profile, and Settings.
-Explore displays example certificate areas and credentials for IT, Cloud,
-Cyber Security, and Data Science; these examples are informational and are not
-added to the user's saved certificates.
+Explore lets users select IT, Cloud, Cyber Security, and Data Science career
+interests to see relevant certificate recommendations. Selections last for the
+current app session; recommendations are informational and are not saved
+certificates.
 The Profile tab links to validated registration and login forms with demo
 authentication. Demo accounts are held in memory only and are cleared when the
 app closes; do not use real credentials.

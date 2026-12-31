@@ -2,56 +2,94 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-class ExploreScreen extends StatelessWidget {
+class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
 
+  @override
+  State<ExploreScreen> createState() => _ExploreScreenState();
+}
+
+class _ExploreScreenState extends State<ExploreScreen> {
   static const _categories = [
-    _CertificateCategory(
+    _CareerCategory(
+      id: 'it',
       title: 'IT',
-      description: 'Build skills in support, systems, and networking.',
       icon: Icons.computer_outlined,
-      examples: [
-        'IT Support',
-        'Networking',
-        'Systems Administration',
+      recommendations: [
+        _CertificateRecommendation(
+          title: 'CompTIA A+',
+          issuer: 'CompTIA',
+          description: 'Foundational IT support and troubleshooting skills.',
+        ),
+        _CertificateRecommendation(
+          title: 'CompTIA Network+',
+          issuer: 'CompTIA',
+          description: 'Networking concepts, operations, and troubleshooting.',
+        ),
       ],
     ),
-    _CertificateCategory(
+    _CareerCategory(
+      id: 'cloud',
       title: 'Cloud',
-      description: 'Explore cloud platforms, architecture, and security.',
       icon: Icons.cloud_outlined,
-      examples: [
-        'Cloud Fundamentals',
-        'Cloud Architecture',
-        'Cloud Security',
+      recommendations: [
+        _CertificateRecommendation(
+          title: 'AWS Certified Cloud Practitioner',
+          issuer: 'Amazon Web Services',
+          description: 'Core cloud concepts and AWS services.',
+        ),
+        _CertificateRecommendation(
+          title: 'Microsoft Azure Fundamentals',
+          issuer: 'Microsoft',
+          description: 'Cloud concepts and foundational Azure services.',
+        ),
       ],
     ),
-    _CertificateCategory(
+    _CareerCategory(
+      id: 'cyber-security',
       title: 'Cyber Security',
-      description: 'Learn to protect systems, networks, and information.',
       icon: Icons.shield_outlined,
-      examples: [
-        'Cybersecurity Foundations',
-        'Security Operations',
-        'Ethical Hacking',
+      recommendations: [
+        _CertificateRecommendation(
+          title: 'CompTIA Security+',
+          issuer: 'CompTIA',
+          description: 'Core security skills for protecting systems and networks.',
+        ),
+        _CertificateRecommendation(
+          title: 'Certified in Cybersecurity',
+          issuer: 'ISC2',
+          description: 'Foundational knowledge for entry-level cybersecurity.',
+        ),
       ],
     ),
-    _CertificateCategory(
+    _CareerCategory(
+      id: 'data-science',
       title: 'Data Science',
-      description: 'Develop data analysis, machine learning, and reporting skills.',
       icon: Icons.insights_outlined,
-      examples: [
-        'Data Analytics',
-        'Machine Learning',
-        'Data Visualization',
+      recommendations: [
+        _CertificateRecommendation(
+          title: 'IBM Data Science Professional Certificate',
+          issuer: 'IBM',
+          description: 'Data analysis, Python, and machine learning foundations.',
+        ),
+        _CertificateRecommendation(
+          title: 'Google Data Analytics Professional Certificate',
+          issuer: 'Google',
+          description: 'Data cleaning, analysis, and visualization skills.',
+        ),
       ],
     ),
   ];
+
+  final Set<String> _selectedInterests = {};
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final selectedCategories = _categories
+        .where((category) => _selectedInterests.contains(category.id))
+        .toList(growable: false);
 
     return SafeArea(
       top: false,
@@ -69,15 +107,64 @@ class ExploreScreen extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Browse example credentials by career area.',
+              'Choose your career interests to get tailored recommendations.',
               style: textTheme.bodyLarge?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 20),
-            for (final category in _categories) ...[
-              _CategoryCard(category: category),
-              const SizedBox(height: 12),
+            Text('Career interests', style: textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final category in _categories)
+                  FilterChip(
+                    key: Key('career-interest-${category.id}'),
+                    label: Text(category.title),
+                    selected: _selectedInterests.contains(category.id),
+                    onSelected: (selected) {
+                      setState(() {
+                        if (selected) {
+                          _selectedInterests.add(category.id);
+                        } else {
+                          _selectedInterests.remove(category.id);
+                        }
+                      });
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (selectedCategories.isEmpty)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.lightbulb_outline,
+                        color: colors.primary,
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Text(
+                          'Select one or more interests to see recommended '
+                          'certificates.',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else ...[
+              Text('Recommended for you', style: textTheme.titleLarge),
+              const SizedBox(height: 8),
+              for (final category in selectedCategories) ...[
+                _RecommendationCard(category: category),
+                const SizedBox(height: 12),
+              ],
             ],
           ],
         ),
@@ -86,24 +173,36 @@ class ExploreScreen extends StatelessWidget {
   }
 }
 
-class _CertificateCategory {
-  const _CertificateCategory({
+class _CareerCategory {
+  const _CareerCategory({
+    required this.id,
     required this.title,
-    required this.description,
     required this.icon,
-    required this.examples,
+    required this.recommendations,
+  });
+
+  final String id;
+  final String title;
+  final IconData icon;
+  final List<_CertificateRecommendation> recommendations;
+}
+
+class _CertificateRecommendation {
+  const _CertificateRecommendation({
+    required this.title,
+    required this.issuer,
+    required this.description,
   });
 
   final String title;
+  final String issuer;
   final String description;
-  final IconData icon;
-  final List<String> examples;
 }
 
-class _CategoryCard extends StatelessWidget {
-  const _CategoryCard({required this.category});
+class _RecommendationCard extends StatelessWidget {
+  const _RecommendationCard({required this.category});
 
-  final _CertificateCategory category;
+  final _CareerCategory category;
 
   @override
   Widget build(BuildContext context) {
@@ -117,39 +216,27 @@ class _CategoryCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                CircleAvatar(
-                  backgroundColor: AppTheme.softGreen,
-                  foregroundColor: colors.primary,
-                  child: Icon(category.icon),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    category.title,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: AppTheme.deepGreen,
-                          fontWeight: FontWeight.w700,
-                        ),
-                  ),
+                Icon(category.icon, color: colors.primary),
+                const SizedBox(width: 8),
+                Text(
+                  category.title,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: AppTheme.deepGreen,
+                        fontWeight: FontWeight.w700,
+                      ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Text(category.description),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                for (final example in category.examples)
-                  Chip(
-                    label: Text(example),
-                    backgroundColor: AppTheme.softGreen,
-                    side: BorderSide.none,
-                    visualDensity: VisualDensity.compact,
-                  ),
-              ],
-            ),
+            const SizedBox(height: 8),
+            for (final recommendation in category.recommendations)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.workspace_premium_outlined),
+                title: Text(recommendation.title),
+                subtitle: Text(
+                  '${recommendation.issuer} · ${recommendation.description}',
+                ),
+              ),
           ],
         ),
       ),

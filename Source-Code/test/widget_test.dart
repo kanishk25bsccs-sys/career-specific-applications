@@ -55,17 +55,31 @@ void main() {
 
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Explore certificates'),
-      findsOneWidget,
-    );
+    expect(find.text('Explore certificates'), findsOneWidget);
     for (final category in ['IT', 'Cloud', 'Cyber Security', 'Data Science']) {
       expect(find.text(category), findsOneWidget);
     }
-    expect(find.text('IT Support'), findsOneWidget);
-    expect(find.text('Cloud Fundamentals'), findsOneWidget);
-    expect(find.text('Cybersecurity Foundations'), findsOneWidget);
-    expect(find.text('Machine Learning'), findsOneWidget);
+    expect(
+      find.text(
+        'Select one or more interests to see recommended certificates.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('career-interest-it')));
+    await tester.pumpAndSettle();
+    expect(find.text('CompTIA A+'), findsOneWidget);
+    expect(find.text('AWS Certified Cloud Practitioner'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('career-interest-cloud')));
+    await tester.pumpAndSettle();
+    expect(find.text('CompTIA A+'), findsOneWidget);
+    expect(find.text('AWS Certified Cloud Practitioner'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('career-interest-it')));
+    await tester.pumpAndSettle();
+    expect(find.text('CompTIA A+'), findsNothing);
+    expect(find.text('AWS Certified Cloud Practitioner'), findsOneWidget);
   });
 
   testWidgets('Certificate list displays each expiry status', (tester) async {
