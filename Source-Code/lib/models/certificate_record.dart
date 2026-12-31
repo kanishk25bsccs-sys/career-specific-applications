@@ -2,12 +2,27 @@ class CertificateRecord {
   const CertificateRecord({
     required this.title,
     required this.issuer,
+    required this.addedAt,
     required this.expiresAt,
   });
 
   final String title;
   final String issuer;
+  final DateTime addedAt;
   final DateTime expiresAt;
+}
+
+List<CertificateRecord> recentlyAddedCertificates(
+  Iterable<CertificateRecord> records, {
+  int limit = 3,
+}) {
+  if (limit <= 0) {
+    return const [];
+  }
+
+  final newestFirst = records.toList()
+    ..sort((first, second) => second.addedAt.compareTo(first.addedAt));
+  return newestFirst.take(limit).toList(growable: false);
 }
 
 class CertificateSummary {

@@ -14,6 +14,7 @@ class DashboardScreen extends StatelessWidget {
       certificates,
       today: today,
     );
+    final recentCertificates = recentlyAddedCertificates(certificates);
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -101,6 +102,62 @@ class DashboardScreen extends StatelessWidget {
                 height: 1.45,
               ),
             ),
+            const SizedBox(height: 28),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Recently added',
+                  style: textTheme.titleLarge?.copyWith(
+                    color: AppTheme.deepGreen,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  'Latest ${recentCertificates.length}',
+                  style: textTheme.labelLarge?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            for (final certificate in recentCertificates) ...[
+              Card(
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  leading: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppTheme.softGreen,
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Icon(
+                      Icons.workspace_premium_outlined,
+                      color: colors.primary,
+                    ),
+                  ),
+                  title: Text(
+                    certificate.title,
+                    style: textTheme.titleSmall?.copyWith(
+                      color: AppTheme.deepGreen,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Text(
+                    '${certificate.issuer}\n'
+                    'Added ${_addedTimeLabel(certificate.addedAt, today)}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
           ],
         ),
       ),
@@ -112,40 +169,58 @@ class DashboardScreen extends StatelessWidget {
       CertificateRecord(
         title: 'First Aid & CPR',
         issuer: 'Community Safety Institute',
+        addedAt: today.subtract(const Duration(days: 4)),
         expiresAt: today.add(const Duration(days: 12)),
       ),
       CertificateRecord(
         title: 'Project Management',
         issuer: 'Professional Skills Academy',
+        addedAt: today.subtract(const Duration(days: 12)),
         expiresAt: today.add(const Duration(days: 94)),
       ),
       CertificateRecord(
         title: 'Workplace Safety',
         issuer: 'Workplace Learning Center',
+        addedAt: today.subtract(const Duration(days: 30)),
         expiresAt: today.subtract(const Duration(days: 8)),
       ),
       CertificateRecord(
         title: 'Data Privacy Essentials',
         issuer: 'Digital Trust Institute',
+        addedAt: today.subtract(const Duration(days: 2)),
         expiresAt: today.add(const Duration(days: 3)),
       ),
       CertificateRecord(
         title: 'Cloud Fundamentals',
         issuer: 'Cloud Skills Network',
+        addedAt: today.subtract(const Duration(days: 18)),
         expiresAt: today.add(const Duration(days: 185)),
       ),
       CertificateRecord(
         title: 'Customer Service Excellence',
         issuer: 'Service Training Group',
+        addedAt: today.subtract(const Duration(days: 50)),
         expiresAt: today.add(const Duration(days: 365)),
       ),
       CertificateRecord(
         title: 'Emergency Response',
         issuer: 'Community Safety Institute',
+        addedAt: today.subtract(const Duration(days: 60)),
         expiresAt: today.subtract(const Duration(days: 43)),
       ),
     ];
   }
+}
+
+String _addedTimeLabel(DateTime addedAt, DateTime today) {
+  final daysSinceAdded = today.difference(DateUtils.dateOnly(addedAt)).inDays;
+  if (daysSinceAdded == 0) {
+    return 'today';
+  }
+  if (daysSinceAdded == 1) {
+    return 'yesterday';
+  }
+  return '$daysSinceAdded days ago';
 }
 
 class _SampleDataLabel extends StatelessWidget {
