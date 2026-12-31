@@ -119,6 +119,29 @@ void main() {
     expect(find.text('AWS Certified Cloud Practitioner'), findsOneWidget);
   });
 
+  testWidgets('Settings persist the renewal reminder preference', (
+    tester,
+  ) async {
+    final reminderManager = _FakeCertificateReminderManager();
+    await _pumpApp(tester, reminderManager: reminderManager);
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    final reminderSwitch = find.byKey(
+      const Key('renewal-reminders-toggle'),
+    );
+    expect(tester.widget<SwitchListTile>(reminderSwitch).value, isTrue);
+
+    await tester.tap(reminderSwitch);
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<SwitchListTile>(reminderSwitch).value, isFalse);
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getBool('renewal_reminders_enabled_v1'), isFalse);
+    expect(reminderManager.syncHistory.last, isEmpty);
+    expect(reminderManager.permissionHistory.last, isFalse);
+  });
+
   testWidgets('Recruiter demo searches and displays candidate credentials', (
     tester,
   ) async {
@@ -338,9 +361,24 @@ void main() {
       ),
     );
     expect(find.byKey(const Key('share-credential-profile')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('open-profile-edit')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('profile-edit-name')),
+      'Riley Updated',
+    );
+    await tester.tap(find.text('Save profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome, Riley Updated'), findsOneWidget);
     expect(
-      find.text('Saved credentials (0)'),
-      findsOneWidget,
+      tester
+          .widget<SelectableText>(
+            find.byKey(const Key('credential-profile-id')),
+          )
+          .data,
+      profileId.data,
     );
 
     await tester.tap(find.text('Sign out'));
@@ -359,7 +397,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome, Riley'), findsOneWidget);
+    expect(find.text('Welcome, Riley Updated'), findsOneWidget);
     expect(
       tester
           .widget<SelectableText>(
@@ -368,6 +406,15 @@ void main() {
           .data,
       profileId.data,
     );
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign out?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in or create a profile'), findsOneWidget);
   });
 
   testWidgets('Adding a certificate updates the list and dashboard', (
@@ -447,16 +494,23 @@ void main() {
   });
 }
 
-Future<void> _pumpApp(WidgetTester tester) async {
+Future<void> _pumpApp(
+  WidgetTester tester, {
+  _FakeCertificateReminderManager? reminderManager,
+}) async {
   await tester.pumpWidget(
     CareerApplicationsApp(
-      reminderManager: _FakeCertificateReminderManager(),
+      reminderManager:
+          reminderManager ?? _FakeCertificateReminderManager(),
     ),
   );
   await tester.pumpAndSettle();
 }
 
 class _FakeCertificateReminderManager implements CertificateReminderManager {
+  final List<List<CertificateRecord>> syncHistory = [];
+  final List<bool> permissionHistory = [];
+
   @override
   Future<void> initialize() async {}
 
@@ -464,5 +518,8 @@ class _FakeCertificateReminderManager implements CertificateReminderManager {
   Future<void> syncCertificates(
     Iterable<CertificateRecord> certificates, {
     required bool requestPermission,
-  }) async {}
+  }) async {
+    syncHistory.add(List<CertificateRecord>.unmodifiable(certificates));
+    permissionHistory.add(requestPermission);
+  }
 }

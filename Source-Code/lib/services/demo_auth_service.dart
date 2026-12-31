@@ -88,6 +88,33 @@ class DemoAuthService extends ChangeNotifier {
     return DemoAuthResult.authenticated;
   }
 
+  void updateName(String name) {
+    final normalizedName = name.trim();
+    if (normalizedName.isEmpty) {
+      throw ArgumentError.value(name, 'name', 'Name cannot be empty.');
+    }
+    final current = _currentUser;
+    if (current == null) {
+      throw StateError('A user must be signed in to edit the profile.');
+    }
+    final account = _accounts[current.email];
+    if (account == null) {
+      throw StateError('The signed-in demo account could not be found.');
+    }
+
+    final updated = DemoUser(
+      name: normalizedName,
+      email: current.email,
+      credentialProfileId: current.credentialProfileId,
+    );
+    _accounts[current.email] = _DemoAccount(
+      user: updated,
+      password: account.password,
+    );
+    _currentUser = updated;
+    notifyListeners();
+  }
+
   void signOut() {
     _currentUser = null;
     notifyListeners();

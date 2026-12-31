@@ -10,12 +10,14 @@ class CredentialProfileScreen extends StatelessWidget {
   const CredentialProfileScreen({
     required this.user,
     required this.certificates,
+    required this.onEditProfile,
     required this.onSignOut,
     super.key,
   });
 
   final DemoUser user;
   final List<CertificateRecord> certificates;
+  final VoidCallback onEditProfile;
   final VoidCallback onSignOut;
 
   @override
@@ -79,6 +81,15 @@ class CredentialProfileScreen extends StatelessWidget {
                         icon: const Icon(Icons.copy_outlined),
                       ),
                     ],
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      key: const Key('open-profile-edit'),
+                      onPressed: onEditProfile,
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text('Edit profile'),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   SizedBox(

@@ -3,13 +3,17 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'models/certificate_record.dart';
 import 'screens/certificates_screen.dart';
 import 'screens/credential_profile_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/explore_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/profile_edit_screen.dart';
 import 'screens/recruiter_demo_screen.dart';
 import 'screens/registration_screen.dart';
+import 'screens/settings_screen.dart';
+import 'services/app_settings_store.dart';
 import 'services/certificate_reminder_service.dart';
 import 'services/certificate_store.dart';
 import 'services/demo_auth_service.dart';
@@ -44,9 +48,12 @@ class _AppShellState extends State<_AppShell> {
   int _selectedIndex = 0;
   final _auth = DemoAuthService();
   final _certificates = CertificateStore();
+  final _settings = AppSettingsStore();
   late final CertificateReminderManager _reminderManager;
   Future<void>? _reminderInitialization;
-  late Future<void> _certificateLoad;
+  late Future<void> _appLoad;
+  late Future<void> _settingsLoad;
+  bool _settingsReady = false;
 
   @override
   void initState() {
@@ -54,25 +61,45 @@ class _AppShellState extends State<_AppShell> {
     _reminderManager =
         widget.reminderManager ?? CertificateReminderService();
     _certificates.addListener(_onCertificatesChanged);
-    _certificateLoad = _certificates.load();
+    _settings.addListener(_onSettingsChanged);
+    _appLoad = _loadAppData();
   }
 
   @override
   void dispose() {
     _certificates.removeListener(_onCertificatesChanged);
+    _settings.removeListener(_onSettingsChanged);
     _auth.dispose();
     _certificates.dispose();
+    _settings.dispose();
     super.dispose();
   }
 
-  void _onCertificatesChanged() {
+  Future<void> _loadAppData() async {
+    final certificateLoad = _certificates.load();
+    _settingsLoad = _settings.load();
+    await Future.wait<void>([certificateLoad, _settingsLoad]);
+    _settingsReady = true;
     if (!kIsWeb) {
+      unawaited(_syncReminders());
+    }
+  }
+
+  void _onCertificatesChanged() {
+    if (_settingsReady && !kIsWeb) {
+      unawaited(_syncReminders());
+    }
+  }
+
+  void _onSettingsChanged() {
+    if (_settingsReady && !kIsWeb) {
       unawaited(_syncReminders());
     }
   }
 
   Future<void> _syncReminders() async {
     try {
+      await _settingsLoad;
       try {
         _reminderInitialization ??= _reminderManager.initialize();
         await _reminderInitialization;
@@ -81,10 +108,19 @@ class _AppShellState extends State<_AppShell> {
         rethrow;
       }
 
+      final remindersEnabled = _settings.renewalRemindersEnabled;
       await _reminderManager.syncCertificates(
-        _certificates.savedCertificates,
-        requestPermission: true,
+        remindersEnabled
+            ? _certificates.savedCertificates
+            : const <CertificateRecord>[],
+        requestPermission: remindersEnabled,
       );
+    } on AppSettingsPersistenceException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message)),
+        );
+      }
     } on CertificateReminderException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -146,7 +182,7 @@ class _AppShellState extends State<_AppShell> {
         ],
       ),
       body: FutureBuilder<void>(
-        future: _certificateLoad,
+        future: _appLoad,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
@@ -161,7 +197,7 @@ class _AppShellState extends State<_AppShell> {
                     const Icon(Icons.error_outline, size: 40),
                     const SizedBox(height: 12),
                     Text(
-                      'Could not load saved certificates: '
+                      'Could not load app data: '
                       '${snapshot.error}',
                       textAlign: TextAlign.center,
                     ),
@@ -169,7 +205,7 @@ class _AppShellState extends State<_AppShell> {
                     OutlinedButton(
                       onPressed: () {
                         setState(() {
-                          _certificateLoad = _certificates.load();
+                          _appLoad = _loadAppData();
                         });
                       },
                       child: const Text('Retry'),
@@ -190,10 +226,25 @@ class _AppShellState extends State<_AppShell> {
                   CertificatesScreen(store: _certificates),
                   const ExploreScreen(),
                   _ProfileTab(auth: _auth, certificates: _certificates),
-                  const _PlaceholderTab(
-                    icon: Icons.settings_outlined,
-                    title: 'Settings',
-                    message: 'Your app preferences will appear here.',
+                  SettingsScreen(
+                    settings: _settings,
+                    auth: _auth,
+                    onOpenProfile: () {
+                      setState(() => _selectedIndex = 3);
+                    },
+                    onEditProfile: () {
+                      final user = _auth.currentUser;
+                      if (user != null) {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ProfileEditScreen(
+                              auth: _auth,
+                              user: user,
+                            ),
+                          ),
+                        );
+                      }
+                    },
                   ),
                 ],
               );
@@ -258,6 +309,16 @@ class _ProfileTab extends StatelessWidget {
           return CredentialProfileScreen(
             user: user,
             certificates: certificates.savedCertificates,
+            onEditProfile: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ProfileEditScreen(
+                    auth: auth,
+                    user: user,
+                  ),
+                ),
+              );
+            },
             onSignOut: auth.signOut,
           );
         }
