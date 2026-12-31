@@ -1,0 +1,66 @@
+class CertificateRecord {
+  const CertificateRecord({
+    required this.title,
+    required this.issuer,
+    required this.expiresAt,
+  });
+
+  final String title;
+  final String issuer;
+  final DateTime expiresAt;
+}
+
+class CertificateSummary {
+  const CertificateSummary({
+    required this.total,
+    required this.active,
+    required this.expired,
+    required this.expiringSoon,
+  });
+
+  static const expiringSoonDays = 30;
+
+  final int total;
+  final int active;
+  final int expired;
+  final int expiringSoon;
+
+  factory CertificateSummary.fromRecords(
+    Iterable<CertificateRecord> records, {
+    required DateTime today,
+  }) {
+    final todayOnly = DateTime(today.year, today.month, today.day);
+    final expiryLimit = todayOnly.add(
+      const Duration(days: expiringSoonDays),
+    );
+    var active = 0;
+    var expired = 0;
+    var expiringSoon = 0;
+    var total = 0;
+
+    for (final record in records) {
+      total++;
+      final expiresAt = DateTime(
+        record.expiresAt.year,
+        record.expiresAt.month,
+        record.expiresAt.day,
+      );
+
+      if (expiresAt.isBefore(todayOnly)) {
+        expired++;
+      } else {
+        active++;
+        if (!expiresAt.isAfter(expiryLimit)) {
+          expiringSoon++;
+        }
+      }
+    }
+
+    return CertificateSummary(
+      total: total,
+      active: active,
+      expired: expired,
+      expiringSoon: expiringSoon,
+    );
+  }
+}

@@ -8,7 +8,15 @@ void main() {
   ) async {
     await tester.pumpWidget(const CareerApplicationsApp());
 
-    expect(find.text('Make your next move a confident one.'), findsOneWidget);
+    expect(find.text('Certificate overview'), findsOneWidget);
+    expect(find.text('Total'), findsOneWidget);
+    expect(find.text('Active'), findsOneWidget);
+    expect(find.text('Expired'), findsOneWidget);
+    expect(find.text('Expiring soon'), findsOneWidget);
+    expect(find.text('Demo data'), findsOneWidget);
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
+    expect(find.text('2'), findsNWidgets(2));
     expect(find.bySemanticsLabel('Career growth logo'), findsWidgets);
 
     for (final label in [
@@ -31,7 +39,10 @@ void main() {
     await tester.tap(find.text('Certificates'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Certificates you earn or add will appear here.'),
+      find.text(
+        'Certificate records are not connected yet. '
+        'The dashboard uses sample data.',
+      ),
       findsOneWidget,
     );
 
