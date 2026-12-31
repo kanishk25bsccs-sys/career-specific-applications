@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'screens/login_screen.dart';
 import 'screens/registration_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/career_logo.dart';
@@ -50,6 +51,14 @@ class _AppShellState extends State<_AppShell> {
           Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const RegistrationScreen(),
+            ),
+          );
+        },
+        secondaryActionLabel: 'Log in',
+        onSecondaryAction: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const LoginScreen(),
             ),
           );
         },
@@ -263,6 +272,8 @@ class _PlaceholderTab extends StatelessWidget {
     required this.message,
     this.actionLabel,
     this.onAction,
+    this.secondaryActionLabel,
+    this.onSecondaryAction,
   });
 
   final IconData icon;
@@ -270,6 +281,8 @@ class _PlaceholderTab extends StatelessWidget {
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final String? secondaryActionLabel;
+  final VoidCallback? onSecondaryAction;
 
   @override
   Widget build(BuildContext context) {
@@ -277,6 +290,8 @@ class _PlaceholderTab extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final action = onAction;
     final label = actionLabel;
+    final secondaryAction = onSecondaryAction;
+    final secondaryLabel = secondaryActionLabel;
 
     return SafeArea(
       top: false,
@@ -313,12 +328,27 @@ class _PlaceholderTab extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              if (action != null && label != null) ...[
+              if ((action != null && label != null) ||
+                  (secondaryAction != null && secondaryLabel != null)) ...[
                 const SizedBox(height: 24),
-                FilledButton.icon(
-                  onPressed: action,
-                  icon: const Icon(Icons.person_add_alt_1),
-                  label: Text(label),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    if (action != null && label != null)
+                      FilledButton.icon(
+                        onPressed: action,
+                        icon: const Icon(Icons.person_add_alt_1),
+                        label: Text(label),
+                      ),
+                    if (secondaryAction != null && secondaryLabel != null)
+                      OutlinedButton.icon(
+                        onPressed: secondaryAction,
+                        icon: const Icon(Icons.login),
+                        label: Text(secondaryLabel),
+                      ),
+                  ],
                 ),
               ],
             ],

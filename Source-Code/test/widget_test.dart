@@ -63,7 +63,10 @@ void main() {
     expect(find.text('Enter your email'), findsOneWidget);
     expect(find.text('Enter a password'), findsOneWidget);
 
-    await tester.enterText(find.byKey(const Key('registration-name')), 'Riley');
+    await tester.enterText(
+      find.byKey(const Key('registration-name')),
+      'Riley',
+    );
     await tester.enterText(
       find.byKey(const Key('registration-email')),
       'not-an-email',
@@ -78,4 +81,34 @@ void main() {
     expect(find.text('Enter a valid email address'), findsOneWidget);
     expect(find.text('Use at least 8 characters'), findsOneWidget);
   });
+
+  testWidgets(
+    'Profile opens a login form with email and password validation',
+    (tester) async {
+      await tester.pumpWidget(const CareerApplicationsApp());
+
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Log in'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.byKey(const Key('login-email')), findsOneWidget);
+      expect(find.byKey(const Key('login-password')), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Enter your email'), findsOneWidget);
+      expect(find.text('Enter your password'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('login-email')), 'invalid');
+      await tester.enterText(find.byKey(const Key('login-password')), 'x');
+      await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Enter a valid email address'), findsOneWidget);
+      expect(find.text('Enter your password'), findsNothing);
+    },
+  );
 }
