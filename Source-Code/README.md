@@ -18,4 +18,6 @@ is shown in the welcome screen and Android launcher icon; the reusable SVG sourc
 `assets/branding/carrear_career_logo.svg`.
 
 The bottom navigation includes Home, Certificates, Explore, Profile, and Settings.
-The Profile tab links to validated registration and login forms.
+The Profile tab links to validated registration and login forms with demo
+authentication. Demo accounts are held in memory only and are cleared when the
+app closes; do not use real credentials.

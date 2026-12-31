@@ -111,4 +111,50 @@ void main() {
       expect(find.text('Enter your password'), findsNothing);
     },
   );
+
+  testWidgets('Registered demo account can sign in and sign out', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const CareerApplicationsApp());
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('registration-name')),
+      'Riley',
+    );
+    await tester.enterText(
+      find.byKey(const Key('registration-email')),
+      'Riley@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const Key('registration-password')),
+      'demo-pass-123',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome, Riley'), findsOneWidget);
+
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Log in'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('login-email')),
+      'RILEY@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const Key('login-password')),
+      'demo-pass-123',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome, Riley'), findsOneWidget);
+  });
 }

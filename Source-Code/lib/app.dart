@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'screens/login_screen.dart';
 import 'screens/registration_screen.dart';
+import 'services/demo_auth_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/career_logo.dart';
 
@@ -27,6 +28,13 @@ class _AppShell extends StatefulWidget {
 
 class _AppShellState extends State<_AppShell> {
   int _selectedIndex = 0;
+  final _auth = DemoAuthService();
+
+  @override
+  void dispose() {
+    _auth.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,27 +50,7 @@ class _AppShellState extends State<_AppShell> {
         title: 'Explore your options',
         message: 'Discover career paths, skills, and opportunities.',
       ),
-      _PlaceholderTab(
-        icon: Icons.person_outline,
-        title: 'Your profile',
-        message: 'Your career profile will live here.',
-        actionLabel: 'Create account',
-        onAction: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const RegistrationScreen(),
-            ),
-          );
-        },
-        secondaryActionLabel: 'Log in',
-        onSecondaryAction: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const LoginScreen(),
-            ),
-          );
-        },
-      ),
+      _ProfileTab(auth: _auth),
       const _PlaceholderTab(
         icon: Icons.settings_outlined,
         title: 'Settings',
@@ -136,6 +124,118 @@ class _AppShellState extends State<_AppShell> {
             label: 'Settings',
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ProfileTab extends StatelessWidget {
+  const _ProfileTab({required this.auth});
+
+  final DemoAuthService auth;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: auth,
+      builder: (context, _) {
+        final user = auth.currentUser;
+        if (user != null) {
+          return _SignedInProfile(user: user, onSignOut: auth.signOut);
+        }
+
+        return _PlaceholderTab(
+          icon: Icons.person_outline,
+          title: 'Your profile',
+          message: 'Create a demo account or log in to view your profile.',
+          actionLabel: 'Create account',
+          onAction: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => RegistrationScreen(auth: auth),
+              ),
+            );
+          },
+          secondaryActionLabel: 'Log in',
+          onSecondaryAction: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => LoginScreen(auth: auth),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _SignedInProfile extends StatelessWidget {
+  const _SignedInProfile({required this.user, required this.onSignOut});
+
+  final DemoUser user;
+  final VoidCallback onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return SafeArea(
+      top: false,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(
+                  color: AppTheme.softGreen,
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                child: Icon(
+                  Icons.person_outline,
+                  size: 40,
+                  color: colors.primary,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Welcome, ${user.name}',
+                style: textTheme.headlineSmall?.copyWith(
+                  color: AppTheme.deepGreen,
+                  fontWeight: FontWeight.w700,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                user.email,
+                style: textTheme.bodyLarge?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Demo session. Your account is stored only in memory.',
+                style: textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              OutlinedButton.icon(
+                onPressed: onSignOut,
+                icon: const Icon(Icons.logout),
+                label: const Text('Sign out'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../services/demo_auth_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/form_validators.dart';
 
 class RegistrationScreen extends StatefulWidget {
-  const RegistrationScreen({super.key});
+  const RegistrationScreen({required this.auth, super.key});
+
+  final DemoAuthService auth;
 
   @override
   State<RegistrationScreen> createState() => _RegistrationScreenState();
@@ -16,6 +19,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _passwordVisible = false;
+  String? _authError;
 
   @override
   void dispose() {
@@ -30,13 +34,21 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Registration is not connected yet. Your details were not saved.',
-        ),
-      ),
+    final result = widget.auth.register(
+      name: _nameController.text,
+      email: _emailController.text,
+      password: _passwordController.text,
     );
+    if (result == DemoAuthResult.authenticated) {
+      Navigator.of(context).pop();
+      return;
+    }
+
+    setState(() {
+      _authError = result == DemoAuthResult.emailAlreadyRegistered
+          ? 'An account already exists for this email.'
+          : 'Unable to create this demo account. Please try again.';
+    });
   }
 
   @override
@@ -96,6 +108,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.email],
+                      onChanged: (_) {
+                        if (_authError != null) {
+                          setState(() => _authError = null);
+                        }
+                      },
                       decoration: const InputDecoration(
                         labelText: 'Email',
                         prefixIcon: Icon(Icons.email_outlined),
@@ -140,6 +157,16 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                       },
                     ),
                     const SizedBox(height: 24),
+                    if (_authError case final error?) ...[
+                      Text(
+                        error,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: colors.error,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     FilledButton(
                       onPressed: _submit,
                       child: const Padding(
@@ -149,8 +176,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Account creation is not connected yet. Your details '
-                      'will not be saved.',
+                      'Demo mode only: accounts are kept in memory until the '
+                      'app closes. Do not use a real password.',
                       style: textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),

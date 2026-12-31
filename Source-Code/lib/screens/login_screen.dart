@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../services/demo_auth_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/form_validators.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({required this.auth, super.key});
+
+  final DemoAuthService auth;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -15,6 +18,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _passwordVisible = false;
+  String? _authError;
 
   @override
   void dispose() {
@@ -28,13 +32,18 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Login is not connected yet. Your credentials were not sent.',
-        ),
-      ),
+    final result = widget.auth.signIn(
+      email: _emailController.text,
+      password: _passwordController.text,
     );
+    if (result == DemoAuthResult.authenticated) {
+      Navigator.of(context).pop();
+      return;
+    }
+
+    setState(() {
+      _authError = 'Email or password is incorrect.';
+    });
   }
 
   @override
@@ -76,6 +85,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.email],
+                      onChanged: (_) {
+                        if (_authError != null) {
+                          setState(() => _authError = null);
+                        }
+                      },
                       decoration: const InputDecoration(
                         labelText: 'Email',
                         prefixIcon: Icon(Icons.email_outlined),
@@ -117,6 +131,16 @@ class _LoginScreenState extends State<LoginScreen> {
                       },
                     ),
                     const SizedBox(height: 24),
+                    if (_authError case final error?) ...[
+                      Text(
+                        error,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: colors.error,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     FilledButton(
                       onPressed: _submit,
                       child: const Padding(
@@ -126,8 +150,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Sign-in is not connected yet. Your credentials '
-                      'will not be sent.',
+                      'Demo mode only: accounts are kept in memory until the '
+                      'app closes.',
                       style: textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
