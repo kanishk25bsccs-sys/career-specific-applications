@@ -37,4 +37,48 @@ void main() {
     expect(restored.expiresAt, expiryDate);
     restoredStore.dispose();
   });
+
+  test('Edits to a saved certificate persist and retain its added date',
+      () async {
+    final addedAt = DateTime(2026, 12, 30);
+    final original = CertificateRecord(
+      title: 'Original Certificate',
+      issuer: 'Original Institute',
+      addedAt: addedAt,
+      issuedAt: DateTime(2026, 1, 10),
+      expiresAt: DateTime(2027, 1, 10),
+    );
+    final store = CertificateStore();
+    await store.load();
+    await store.addCertificate(original);
+
+    final edited = CertificateRecord(
+      title: 'Updated Certificate',
+      issuer: 'Updated Institute',
+      addedAt: addedAt,
+      issuedAt: DateTime(2026, 2, 10),
+      expiresAt: DateTime(2028, 2, 10),
+    );
+    await store.updateCertificate(original, edited);
+    expect(store.isSavedCertificate(edited), isTrue);
+    store.dispose();
+
+    final restoredStore = CertificateStore();
+    await restoredStore.load();
+    final restored = restoredStore.certificates.singleWhere(
+      (certificate) => certificate.title == 'Updated Certificate',
+    );
+
+    expect(restored.issuer, 'Updated Institute');
+    expect(restored.addedAt, addedAt);
+    expect(restored.issuedAt, edited.issuedAt);
+    expect(restored.expiresAt, edited.expiresAt);
+    expect(
+      restoredStore.certificates.where(
+        (certificate) => certificate.title == 'Original Certificate',
+      ),
+      isEmpty,
+    );
+    restoredStore.dispose();
+  });
 }

@@ -92,16 +92,39 @@ class CertificatesScreen extends StatelessWidget {
                         color: colors.primary,
                       ),
                     ),
-                    title: Text(
-                      certificate.title,
-                      style: textTheme.titleSmall?.copyWith(
-                        color: AppTheme.deepGreen,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    title: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          certificate.title,
+                          style: textTheme.titleSmall?.copyWith(
+                            color: AppTheme.deepGreen,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        _CertificateStatusChip(
+                          status: certificate.statusOn(today),
+                        ),
+                      ],
                     ),
-                    trailing: _CertificateStatusChip(
-                      status: certificate.statusOn(today),
-                    ),
+                    trailing: store.isSavedCertificate(certificate)
+                        ? IconButton(
+                            key: Key('edit-certificate-${certificate.title}'),
+                            tooltip: 'Edit certificate',
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => CertificateFormScreen(
+                                    store: store,
+                                    certificate: certificate,
+                                  ),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.edit_outlined),
+                          )
+                        : null,
                     subtitle: Text(
                       '${certificate.issuer}\n'
                       'Issued ${formatDate(certificate.issuedAt)}\n'

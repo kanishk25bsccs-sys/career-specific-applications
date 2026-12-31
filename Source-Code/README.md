@@ -24,6 +24,6 @@ app closes; do not use real credentials.
 
 Home shows certificate totals and the three most recently added records, with a
 30-day expiration window. It starts with sample data. The Certificates tab can
-add entries with issue and expiry dates. Added entries are saved locally with
-shared preferences, appear with an active, expiring-soon, or expired status,
-and update the dashboard; no cloud sync is configured.
+add entries with issue and expiry dates and edit saved entries. Saved entries
+are stored locally with shared preferences, show an active, expiring-soon, or
+expired status, and update the dashboard; no cloud sync is configured.

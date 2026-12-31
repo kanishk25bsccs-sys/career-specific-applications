@@ -33,6 +33,9 @@ class CertificateStore extends ChangeNotifier {
         ..._savedCertificates,
       ]);
 
+  bool isSavedCertificate(CertificateRecord certificate) =>
+      _savedCertificates.any((saved) => identical(saved, certificate));
+
   Future<void> load() async {
     if (_isLoaded) {
       return;
@@ -50,14 +53,37 @@ class CertificateStore extends ChangeNotifier {
   }
 
   Future<void> addCertificate(CertificateRecord certificate) async {
+    final updatedCertificates = [..._savedCertificates, certificate];
+    await _persist(updatedCertificates);
+    _savedCertificates.add(certificate);
+    notifyListeners();
+  }
+
+  Future<void> updateCertificate(
+    CertificateRecord existing,
+    CertificateRecord updated,
+  ) async {
+    final index = _savedCertificates.indexWhere(
+      (certificate) => identical(certificate, existing),
+    );
+    if (index == -1) {
+      throw StateError('Certificate is not saved in this store.');
+    }
+
+    final updatedCertificates = [..._savedCertificates]..[index] = updated;
+    await _persist(updatedCertificates);
+    _savedCertificates[index] = updated;
+    notifyListeners();
+  }
+
+  Future<void> _persist(List<CertificateRecord> certificates) async {
     final preferences = _preferences;
     if (!_isLoaded || preferences == null) {
       throw StateError('Certificate storage has not been loaded.');
     }
 
-    final updatedCertificates = [..._savedCertificates, certificate];
     final encoded = jsonEncode(
-      updatedCertificates.map((record) => record.toJson()).toList(),
+      certificates.map((record) => record.toJson()).toList(),
     );
 
     try {
@@ -76,9 +102,6 @@ class CertificateStore extends ChangeNotifier {
         'Certificate storage is unavailable on this platform.',
       );
     }
-
-    _savedCertificates.add(certificate);
-    notifyListeners();
   }
 }
 

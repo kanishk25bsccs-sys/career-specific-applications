@@ -199,6 +199,7 @@ void main() {
 
     await tester.tap(find.text('Certificates'));
     await tester.pumpAndSettle();
+    expect(find.byTooltip('Edit certificate'), findsNothing);
     await tester.tap(find.text('Add certificate'));
     await tester.pumpAndSettle();
 
@@ -217,11 +218,35 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Workplace First Aid'), findsOneWidget);
+    await tester.tap(find.byTooltip('Edit certificate'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit certificate'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextFormField>(find.byKey(const Key('certificate-title')))
+          .controller
+          ?.text,
+      'Workplace First Aid',
+    );
+    await tester.enterText(
+      find.byKey(const Key('certificate-title')),
+      'Renewed Workplace First Aid',
+    );
+    await tester.enterText(
+      find.byKey(const Key('certificate-issuer')),
+      'Updated Training Institute',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Save changes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Renewed Workplace First Aid'), findsOneWidget);
+    expect(find.text('Workplace First Aid'), findsNothing);
 
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
     expect(find.text('8'), findsOneWidget);
-    expect(find.text('Workplace First Aid'), findsOneWidget);
+    expect(find.text('Renewed Workplace First Aid'), findsOneWidget);
   });
 }
 

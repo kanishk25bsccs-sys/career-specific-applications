@@ -5,9 +5,14 @@ import '../services/certificate_store.dart';
 import '../theme/app_theme.dart';
 
 class CertificateFormScreen extends StatefulWidget {
-  const CertificateFormScreen({required this.store, super.key});
+  const CertificateFormScreen({
+    required this.store,
+    this.certificate,
+    super.key,
+  });
 
   final CertificateStore store;
+  final CertificateRecord? certificate;
 
   @override
   State<CertificateFormScreen> createState() => _CertificateFormScreenState();
@@ -25,8 +30,16 @@ class _CertificateFormScreenState extends State<CertificateFormScreen> {
   @override
   void initState() {
     super.initState();
-    _issueDate = DateUtils.dateOnly(DateTime.now());
-    _expiryDate = _issueDate.add(const Duration(days: 365));
+    final certificate = widget.certificate;
+    if (certificate == null) {
+      _issueDate = DateUtils.dateOnly(DateTime.now());
+      _expiryDate = _issueDate.add(const Duration(days: 365));
+    } else {
+      _titleController.text = certificate.title;
+      _issuerController.text = certificate.issuer;
+      _issueDate = certificate.issuedAt;
+      _expiryDate = certificate.expiresAt;
+    }
   }
 
   @override
@@ -47,15 +60,19 @@ class _CertificateFormScreenState extends State<CertificateFormScreen> {
     });
 
     try {
-      await widget.store.addCertificate(
-        CertificateRecord(
-          title: _titleController.text.trim(),
-          issuer: _issuerController.text.trim(),
-          addedAt: DateUtils.dateOnly(DateTime.now()),
-          issuedAt: DateUtils.dateOnly(_issueDate),
-          expiresAt: DateUtils.dateOnly(_expiryDate),
-        ),
+      final existing = widget.certificate;
+      final updated = CertificateRecord(
+        title: _titleController.text.trim(),
+        issuer: _issuerController.text.trim(),
+        addedAt: existing?.addedAt ?? DateUtils.dateOnly(DateTime.now()),
+        issuedAt: DateUtils.dateOnly(_issueDate),
+        expiresAt: DateUtils.dateOnly(_expiryDate),
       );
+      if (existing == null) {
+        await widget.store.addCertificate(updated);
+      } else {
+        await widget.store.updateCertificate(existing, updated);
+      }
       if (mounted) {
         Navigator.of(context).pop();
       }
@@ -77,7 +94,11 @@ class _CertificateFormScreenState extends State<CertificateFormScreen> {
     final today = DateUtils.dateOnly(DateTime.now());
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Add certificate')),
+      appBar: AppBar(
+        title: Text(
+          widget.certificate == null ? 'Add certificate' : 'Edit certificate',
+        ),
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -90,7 +111,9 @@ class _CertificateFormScreenState extends State<CertificateFormScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Certificate details',
+                      widget.certificate == null
+                          ? 'Certificate details'
+                          : 'Update certificate details',
                       style: textTheme.headlineSmall?.copyWith(
                         color: AppTheme.deepGreen,
                         fontWeight: FontWeight.w700,
@@ -98,7 +121,9 @@ class _CertificateFormScreenState extends State<CertificateFormScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Enter the certificate name, issuer, and validity dates.',
+                      widget.certificate == null
+                          ? 'Enter the certificate name, issuer, and validity dates.'
+                          : 'Update the certificate name, issuer, or validity dates.',
                       style: textTheme.bodyLarge?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -196,9 +221,13 @@ class _CertificateFormScreenState extends State<CertificateFormScreen> {
                               ),
                             )
                           : const Icon(Icons.save_outlined),
-                      label: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 14),
-                        child: Text('Save certificate'),
+                      label: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        child: Text(
+                          widget.certificate == null
+                              ? 'Save certificate'
+                              : 'Save changes',
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
