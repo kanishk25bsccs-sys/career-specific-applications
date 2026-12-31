@@ -1,6 +1,7 @@
 import 'package:carrear_specific_applications/app.dart';
 import 'package:carrear_specific_applications/models/certificate_record.dart';
 import 'package:carrear_specific_applications/services/certificate_reminder_service.dart';
+import 'package:carrear_specific_applications/services/demo_auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,6 +9,42 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+  });
+
+  test('Each registered profile receives a distinct unique ID', () {
+    final auth = DemoAuthService();
+    expect(
+      auth.register(
+        name: 'Riley',
+        email: 'riley@example.com',
+        password: 'demo-pass-123',
+      ),
+      DemoAuthResult.authenticated,
+    );
+    final firstProfileId = auth.currentUser!.credentialProfileId;
+
+    auth.signOut();
+    expect(
+      auth.register(
+        name: 'Jordan',
+        email: 'jordan@example.com',
+        password: 'demo-pass-123',
+      ),
+      DemoAuthResult.authenticated,
+    );
+    final secondProfileId = auth.currentUser!.credentialProfileId;
+
+    expect(firstProfileId, isNot(secondProfileId));
+    expect(
+      firstProfileId,
+      matches(
+        RegExp(
+          r'^CSA-[0-9A-F]{8}-[0-9A-F]{4}-4[0-9A-F]{3}-'
+          r'[89AB][0-9A-F]{3}-[0-9A-F]{12}$',
+        ),
+      ),
+    );
+    auth.dispose();
   });
 
   testWidgets('App shows its green Material 3 theme and five destinations', (
@@ -260,6 +297,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome, Riley'), findsOneWidget);
+    final profileId = tester.widget<SelectableText>(
+      find.byKey(const Key('credential-profile-id')),
+    );
+    expect(
+      profileId.data,
+      matches(
+        RegExp(
+          r'^CSA-[0-9A-F]{8}-[0-9A-F]{4}-4[0-9A-F]{3}-'
+          r'[89AB][0-9A-F]{3}-[0-9A-F]{12}$',
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('share-credential-profile')), findsOneWidget);
+    expect(
+      find.text('Saved credentials (0)'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
@@ -278,6 +332,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome, Riley'), findsOneWidget);
+    expect(
+      tester
+          .widget<SelectableText>(
+            find.byKey(const Key('credential-profile-id')),
+          )
+          .data,
+      profileId.data,
+    );
   });
 
   testWidgets('Adding a certificate updates the list and dashboard', (

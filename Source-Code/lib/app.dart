@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'screens/certificates_screen.dart';
+import 'screens/credential_profile_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/explore_screen.dart';
 import 'screens/login_screen.dart';
@@ -167,7 +168,7 @@ class _AppShellState extends State<_AppShell> {
                   DashboardScreen(store: _certificates),
                   CertificatesScreen(store: _certificates),
                   const ExploreScreen(),
-                  _ProfileTab(auth: _auth),
+                  _ProfileTab(auth: _auth, certificates: _certificates),
                   const _PlaceholderTab(
                     icon: Icons.settings_outlined,
                     title: 'Settings',
@@ -218,9 +219,13 @@ class _AppShellState extends State<_AppShell> {
 }
 
 class _ProfileTab extends StatelessWidget {
-  const _ProfileTab({required this.auth});
+  const _ProfileTab({
+    required this.auth,
+    required this.certificates,
+  });
 
   final DemoAuthService auth;
+  final CertificateStore certificates;
 
   @override
   Widget build(BuildContext context) {
@@ -229,7 +234,11 @@ class _ProfileTab extends StatelessWidget {
       builder: (context, _) {
         final user = auth.currentUser;
         if (user != null) {
-          return _SignedInProfile(user: user, onSignOut: auth.signOut);
+          return CredentialProfileScreen(
+            user: user,
+            certificates: certificates.savedCertificates,
+            onSignOut: auth.signOut,
+          );
         }
 
         return _PlaceholderTab(
@@ -254,77 +263,6 @@ class _ProfileTab extends StatelessWidget {
           },
         );
       },
-    );
-  }
-}
-
-class _SignedInProfile extends StatelessWidget {
-  const _SignedInProfile({required this.user, required this.onSignOut});
-
-  final DemoUser user;
-  final VoidCallback onSignOut;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return SafeArea(
-      top: false,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 88,
-                height: 88,
-                decoration: BoxDecoration(
-                  color: AppTheme.softGreen,
-                  borderRadius: BorderRadius.circular(28),
-                ),
-                child: Icon(
-                  Icons.person_outline,
-                  size: 40,
-                  color: colors.primary,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'Welcome, ${user.name}',
-                style: textTheme.headlineSmall?.copyWith(
-                  color: AppTheme.deepGreen,
-                  fontWeight: FontWeight.w700,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                user.email,
-                style: textTheme.bodyLarge?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'Demo session. Your account is stored only in memory.',
-                style: textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              OutlinedButton.icon(
-                onPressed: onSignOut,
-                icon: const Icon(Icons.logout),
-                label: const Text('Sign out'),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

@@ -24,7 +24,10 @@ current app session; recommendations are informational and are not saved
 certificates. Tapping a recommendation opens details about the credential,
 skills covered, and potential career benefits.
 The Profile tab links to validated registration and login forms with demo
-authentication. Demo accounts are held in memory only and are cleared when the
+authentication. Signed-in users can share a portable credential profile with a
+random unique ID and their saved certificate details; email is excluded. The ID
+lasts for the current demo session and is not a hosted lookup or proof of issuer
+verification. Demo accounts are held in memory only and are cleared when the
 app closes; do not use real credentials.
 
 Home shows certificate totals, all certificates expiring within 30 days

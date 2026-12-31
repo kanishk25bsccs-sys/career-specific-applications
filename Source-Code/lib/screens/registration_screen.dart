@@ -47,6 +47,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     setState(() {
       _authError = result == DemoAuthResult.emailAlreadyRegistered
           ? 'An account already exists for this email.'
+          : result == DemoAuthResult.profileIdUnavailable
+          ? 'A secure profile ID could not be generated. Please try again.'
           : 'Unable to create this demo account. Please try again.';
     });
   }
