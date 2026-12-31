@@ -76,6 +76,20 @@ class CertificateStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> deleteCertificate(CertificateRecord certificate) async {
+    final index = _savedCertificates.indexWhere(
+      (saved) => identical(saved, certificate),
+    );
+    if (index == -1) {
+      throw StateError('Certificate is not saved in this store.');
+    }
+
+    final updatedCertificates = [..._savedCertificates]..removeAt(index);
+    await _persist(updatedCertificates);
+    _savedCertificates.removeAt(index);
+    notifyListeners();
+  }
+
   Future<void> _persist(List<CertificateRecord> certificates) async {
     final preferences = _preferences;
     if (!_isLoaded || preferences == null) {
@@ -90,7 +104,7 @@ class CertificateStore extends ChangeNotifier {
       final saved = await preferences.setString(_storageKey, encoded);
       if (!saved) {
         throw const CertificatePersistenceException(
-          'The certificate could not be saved.',
+          'Certificate changes could not be saved.',
         );
       }
     } on PlatformException catch (error) {

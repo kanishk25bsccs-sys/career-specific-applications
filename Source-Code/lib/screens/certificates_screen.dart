@@ -5,6 +5,8 @@ import '../services/certificate_store.dart';
 import '../theme/app_theme.dart';
 import 'certificate_form_screen.dart';
 
+enum _CertificateAction { edit, delete }
+
 class CertificatesScreen extends StatelessWidget {
   const CertificatesScreen({required this.store, super.key});
 
@@ -109,20 +111,55 @@ class CertificatesScreen extends StatelessWidget {
                       ],
                     ),
                     trailing: store.isSavedCertificate(certificate)
-                        ? IconButton(
-                            key: Key('edit-certificate-${certificate.title}'),
-                            tooltip: 'Edit certificate',
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => CertificateFormScreen(
-                                    store: store,
-                                    certificate: certificate,
+                        ? PopupMenuButton<_CertificateAction>(
+                            tooltip: 'Certificate actions',
+                            onSelected: (action) {
+                              if (action == _CertificateAction.edit) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => CertificateFormScreen(
+                                      store: store,
+                                      certificate: certificate,
+                                    ),
                                   ),
-                                ),
-                              );
+                                );
+                              } else {
+                                _confirmDeleteCertificate(
+                                  context,
+                                  store,
+                                  certificate,
+                                );
+                              }
                             },
-                            icon: const Icon(Icons.edit_outlined),
+                            itemBuilder: (context) => [
+                              const PopupMenuItem(
+                                value: _CertificateAction.edit,
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.edit_outlined),
+                                    SizedBox(width: 12),
+                                    Text('Edit'),
+                                  ],
+                                ),
+                              ),
+                              PopupMenuItem(
+                                value: _CertificateAction.delete,
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.delete_outline,
+                                      color: colors.error,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Text(
+                                      'Delete',
+                                      style: TextStyle(color: colors.error),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                            child: const Icon(Icons.more_vert),
                           )
                         : null,
                     subtitle: Text(
@@ -138,6 +175,50 @@ class CertificatesScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+Future<void> _confirmDeleteCertificate(
+  BuildContext context,
+  CertificateStore store,
+  CertificateRecord certificate,
+) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Delete certificate?'),
+      content: Text(
+        'Are you sure you want to delete "${certificate.title}"?',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: Theme.of(dialogContext).colorScheme.error,
+          ),
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: const Text('Delete'),
+        ),
+      ],
+    ),
+  );
+
+  if (confirmed != true || !context.mounted) {
+    return;
+  }
+
+  try {
+    await store.deleteCertificate(certificate);
+  } on CertificatePersistenceException catch (error) {
+    if (!context.mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(error.message)),
     );
   }
 }

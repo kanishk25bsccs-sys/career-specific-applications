@@ -81,4 +81,33 @@ void main() {
     );
     restoredStore.dispose();
   });
+
+  test('Deleting a saved certificate persists without removing samples',
+      () async {
+    final certificate = CertificateRecord(
+      title: 'Certificate to Delete',
+      issuer: 'Example Institute',
+      addedAt: DateTime(2026, 12, 31),
+      issuedAt: DateTime(2026, 1, 10),
+      expiresAt: DateTime(2027, 1, 10),
+    );
+    final store = CertificateStore();
+    await store.load();
+    await store.addCertificate(certificate);
+
+    await store.deleteCertificate(certificate);
+    expect(store.isSavedCertificate(certificate), isFalse);
+    store.dispose();
+
+    final restoredStore = CertificateStore();
+    await restoredStore.load();
+    expect(restoredStore.certificates, hasLength(7));
+    expect(
+      restoredStore.certificates.where(
+        (saved) => saved.title == 'Certificate to Delete',
+      ),
+      isEmpty,
+    );
+    restoredStore.dispose();
+  });
 }

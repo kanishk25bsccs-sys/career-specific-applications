@@ -199,7 +199,7 @@ void main() {
 
     await tester.tap(find.text('Certificates'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Edit certificate'), findsNothing);
+    expect(find.byTooltip('Certificate actions'), findsNothing);
     await tester.tap(find.text('Add certificate'));
     await tester.pumpAndSettle();
 
@@ -218,7 +218,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Workplace First Aid'), findsOneWidget);
-    await tester.tap(find.byTooltip('Edit certificate'));
+    await tester.tap(find.byTooltip('Certificate actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
 
     expect(find.text('Edit certificate'), findsOneWidget);
@@ -243,10 +245,27 @@ void main() {
     expect(find.text('Renewed Workplace First Aid'), findsOneWidget);
     expect(find.text('Workplace First Aid'), findsNothing);
 
+    await tester.tap(find.byTooltip('Certificate actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete certificate?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Renewed Workplace First Aid'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Certificate actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Renewed Workplace First Aid'), findsNothing);
+
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
-    expect(find.text('8'), findsOneWidget);
-    expect(find.text('Renewed Workplace First Aid'), findsOneWidget);
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('Renewed Workplace First Aid'), findsNothing);
   });
 }
 
